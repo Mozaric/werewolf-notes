@@ -230,7 +230,8 @@
   }
 
   function noteBox(obj, key) {
-    return bindNote(h("textarea", { rows: "3" }), obj, key);
+    // Placeholder is never stored; CSS hides it while the box has focus.
+    return bindNote(h("textarea", { rows: "3", placeholder: "個人筆記..." }), obj, key);
   }
 
   function speakRow(game, block, name) {
@@ -314,7 +315,8 @@
     rows.push(
       speakRow(game, day, "day-dir" + i),
       voteSection(game, day, "投票(驅逐)：", function () { return WN.voteOptions(game.size); }),
-      row("出局：", select(WN.numberOptions(game.size), day.out, function (v) { day.out = v; commit(game); })),
+      row("出局：", chipRow(game.size, function (n) { return day.out.indexOf(n) !== -1 ? "on" : ""; },
+        function (n) { WN.toggleOut(day, Number(n)); commit(game); })),
       game.hasSheriff ? row("警徽移交：", select(WN.badgeOptions(game.size), day.badge, function (v) { day.badge = v; commit(game); })) : null,
       noteBox(day, "note"));
     return h("section", { class: "block day" }, rows);

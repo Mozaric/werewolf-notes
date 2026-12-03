@@ -16,7 +16,7 @@
       dir: null,
       votes: newVotes(size),
       pkVotes: null,
-      out: "-",
+      out: [],
       badge: "-",
       note: ""
     };
@@ -87,7 +87,7 @@
       .map(String);
     // Keep a previously recorded vote visible even if that candidate withdrew.
     if (/^\d+$/.test(String(current)) && running.indexOf(String(current)) === -1) running.push(String(current));
-    return [["-", "–"], ["abstain", "棄"]].concat(running.map(function (k) { return [k, seatLabel(k)]; }));
+    return [["-", "–"], ["abstain", "棄"], ["selfdestruct", "自爆"]].concat(running.map(function (k) { return [k, seatLabel(k)]; }));
   }
 
   function numberOptions(size) {
@@ -98,10 +98,25 @@
     return [["-", "–"], ["tear", "撕毀"]].concat(seatOptions(size));
   }
 
-  function toggleDeath(day, n) {
-    var i = day.deaths.indexOf(n);
-    if (i === -1) day.deaths.push(n); else day.deaths.splice(i, 1);
-    day.deaths.sort(function (a, b) { return a - b; });
+  // Add or remove seat n in a sorted list of seat numbers.
+  function toggleSeat(list, n) {
+    var i = list.indexOf(n);
+    if (i === -1) list.push(n); else list.splice(i, 1);
+    list.sort(function (a, b) { return a - b; });
+  }
+
+  function toggleDeath(day, n) { toggleSeat(day.deaths, n); }
+
+  function toggleOut(day, n) { toggleSeat(day.out, n); }
+
+  // Older saves stored 出局 as a single "-" or "<num>" string; convert to a list of seats.
+  function migrate(data) {
+    data.games.forEach(function (g) {
+      g.days.forEach(function (d) {
+        if (!Array.isArray(d.out)) d.out = /^\d+$/.test(String(d.out)) ? [Number(d.out)] : [];
+      });
+    });
+    return data;
   }
 
   function toggleMark(player, mark) {
@@ -130,7 +145,7 @@
     try {
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.games)) throw new Error("bad shape");
-      return data;
+      return migrate(data);
     } catch (e) {
       // Keep the raw string so the next save cannot destroy the only copy.
       var backupKey = STORAGE_KEY + "-corrupt-" + Date.now();
@@ -158,6 +173,7 @@
     numberOptions: numberOptions,
     badgeOptions: badgeOptions,
     toggleDeath: toggleDeath,
+    toggleOut: toggleOut,
     toggleMark: toggleMark,
     addDay: addDay,
     removeLastDay: removeLastDay,

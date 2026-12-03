@@ -87,22 +87,36 @@ test("test_seat_labels_two_digits", () => {
   assertEq(WN.voteOptions(12)[3], ["1", "01"]);
   assertEq(WN.voteOptions(12)[14], ["12", "12"]);
   const sh = WN.createGame(12, true, 1).sheriff; sh.status = { "3": "run" };
-  assertEq(WN.sheriffVoteOptions(sh, "-")[2], ["3", "03"]);
+  assertEq(WN.sheriffVoteOptions(sh, "-")[3], ["3", "03"]);
 });
 test("test_sheriff_vote_options_only_running", () => {
   const sh = WN.createGame(12, true, 1).sheriff;
   sh.status = { "5": "run", "2": "run", "7": "withdraw" };
-  assertEq(WN.sheriffVoteOptions(sh, "-").map(o => o[0]), ["-", "abstain", "2", "5"]);
+  assertEq(WN.sheriffVoteOptions(sh, "-").map(o => o[0]), ["-", "abstain", "selfdestruct", "2", "5"]);
 });
 test("test_sheriff_vote_options_keep_current", () => {
   // Why: withdrawing must never silently erase a vote the user already recorded.
   const sh = WN.createGame(12, true, 1).sheriff; sh.status = { "2": "run", "7": "withdraw" };
-  assertEq(WN.sheriffVoteOptions(sh, "7").map(o => o[0]), ["-", "abstain", "2", "7"]);
+  assertEq(WN.sheriffVoteOptions(sh, "7").map(o => o[0]), ["-", "abstain", "selfdestruct", "2", "7"]);
 });
 test("test_badge_options", () => assertEq(WN.badgeOptions(10).slice(0, 2).map(o => o[0]), ["-", "tear"]));
 test("test_toggle_death_multi_sorted", () => {
   const d = WN.newDay(12); WN.toggleDeath(d, 10); WN.toggleDeath(d, 7);
   assertEq(d.deaths, [7, 10]); WN.toggleDeath(d, 10); assertEq(d.deaths, [7]);
+});
+test("test_out_is_multi_select", () => {
+  // Why: one vote-out can take others with it (e.g. a wolf king shoots someone), so 出局 holds several seats.
+  const d = WN.newDay(12); assertEq(d.out, []);
+  WN.toggleOut(d, 4); WN.toggleOut(d, 1); assertEq(d.out, [1, 4]);
+  WN.toggleOut(d, 4); assertEq(d.out, [1]);
+});
+test("test_load_migrates_single_out", () => {
+  // Why: games saved before 出局 became multi-select must still open with their recorded value.
+  const s = fakeStorage(); const g = WN.createGame(10, false, 1);
+  g.days[0].out = "4"; WN.addDay(g); g.days[1].out = "-";
+  s.setItem(WN.STORAGE_KEY, JSON.stringify({ games: [g] }));
+  const days = WN.load(s).games[0].days;
+  assertEq(days[0].out, [4]); assertEq(days[1].out, []);
 });
 test("test_toggle_mark", () => {
   const p = { mark: null, note: "" };
