@@ -221,39 +221,21 @@
       }));
     }));
     el.parentNode.insertBefore(bar, el);
+    // No scrolling here on purpose: the browser positions the page around the keyboard (user decision).
     shortcutBar = bar;
-    alignToKeyboard();
-    // The keyboard slides in after focus and shrinks the visual viewport; re-align once it settles.
-    if (window.visualViewport) window.visualViewport.addEventListener("resize", alignToKeyboard);
   }
 
-  // Scroll so the focused note box's bottom sits right on the keyboard's top (the visible area's bottom).
-  function alignToKeyboard() {
-    var bar = shortcutBar;
-    if (!bar || !bar.parentNode) return;
-    var vv = window.visualViewport;
-    var visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
-    window.scrollBy(0, bar.nextSibling.getBoundingClientRect().bottom - visibleBottom);
-  }
-
-  function hideShortcuts(next) {
+  function hideShortcuts() {
     var bar = shortcutBar;
     shortcutBar = null;
-    if (window.visualViewport) window.visualViewport.removeEventListener("resize", alignToKeyboard);
-    if (!bar || !bar.parentNode) return;
-    // Removing the bar pulls everything below it up; scroll back so the screen does not jump.
-    // Skip that when focus moves to an earlier note box, which the removal does not move.
-    var shift = !(next && (bar.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING));
-    var below = bar.nextSibling, before = below.getBoundingClientRect().top;
-    bar.parentNode.removeChild(bar);
-    if (shift) window.scrollBy(0, below.getBoundingClientRect().top - before);
+    if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
   }
 
   function noteBox(game, obj, key) {
     // Placeholder is never stored; CSS hides it while the box has focus.
     var el = bindNote(h("textarea", { rows: "3", placeholder: "個人筆記..." }), obj, key);
     el.addEventListener("focus", function () { if (!el.readOnly) showShortcuts(el, game.size); });
-    el.addEventListener("blur", function (e) { hideShortcuts(e.relatedTarget); });
+    el.addEventListener("blur", hideShortcuts);
     return el;
   }
 
