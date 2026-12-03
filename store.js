@@ -31,9 +31,16 @@
     ["third", "三", "purple"]
   ];
 
-  var NEWLINE = "換行";
-  var WORDS = ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向",
-    "發", "查殺", "金水", "銀水", "警長", "平安夜", "昨晚", "出局", "，", NEWLINE];
+  // The 換行 button is shown as a symbol and inserts a line break.
+  var NEWLINE = "↵";
+  // Grouped by kind, roughly in game order: sheriff, night result, speaking, claims, checks, voting, formatting.
+  var WORDS = ["上警", "退水", "警長",
+    "昨晚", "平安夜",
+    "發言", "順向", "逆向",
+    "跳", "預", "女",
+    "發", "查殺", "金水", "銀水",
+    "投票", "棄票", "出局",
+    "，", NEWLINE];
 
   // Two-digit seat label: 1 -> "01".
   function seatLabel(n) {
@@ -49,7 +56,7 @@
   }
 
   // Replace text[start, end) with snippet plus a trailing space, so consecutive taps never run together.
-  // The 換行 button inserts a line break instead (no space: it would only start the next line).
+  // The newline button inserts a line break instead (no space: it would only start the next line).
   function insertSnippet(text, start, end, snippet) {
     var ins = snippet === NEWLINE ? "\n" : snippet + " ";
     return { value: text.slice(0, start) + ins + text.slice(end), caret: start + ins.length };
