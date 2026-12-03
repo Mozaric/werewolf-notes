@@ -6,7 +6,7 @@
   --line: #3a3a3a;
   --accent: #1fa35c;       /* running for sheriff / selected death (same green as other choices) */
   --accent-soft: #b9ebcf;  /* withdrawn: light green */
-  --heading: #dcdcdc;      /* section headings: light gray-white */
+  --heading: #ff9f43;      /* section headings: orange */
   --ring: #6fe3a3;         /* inner ring on chosen green items */
   --sel: #1fa35c;          /* a chosen radio / dropdown value */
   --tab: #ffd23f;          /* the active tab */
