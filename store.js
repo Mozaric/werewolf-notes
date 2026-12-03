@@ -46,6 +46,78 @@
     };
   }
 
+  var MARKS = [
+    ["good", "好", "blue"],
+    ["god", "神", "blue"],
+    ["villager", "民", "blue"],
+    ["bad", "壞", "red"],
+    ["wolf", "狼", "red"],
+    ["third", "三", "green"]
+  ];
+
+  // Sheriff candidacy: undefined -> "run" -> "withdraw" -> undefined.
+  function cycleRun(sheriff, n) {
+    var key = String(n), cur = sheriff.status[key];
+    if (cur === undefined) sheriff.status[key] = "run";
+    else if (cur === "run") sheriff.status[key] = "withdraw";
+    else delete sheriff.status[key];
+  }
+
+  function seatOptions(size) {
+    var opts = [];
+    for (var i = 1; i <= size; i++) opts.push([String(i), i + "號"]);
+    return opts;
+  }
+
+  function voteOptions(size) {
+    return [["-", "–"], ["abstain", "棄"], ["selfdestruct", "自爆"]].concat(seatOptions(size));
+  }
+
+  function sheriffVoteOptions(sheriff, current) {
+    var running = Object.keys(sheriff.status)
+      .filter(function (k) { return sheriff.status[k] === "run"; })
+      .map(Number)
+      .sort(function (a, b) { return a - b; })
+      .map(String);
+    // Keep a previously recorded vote visible even if that candidate withdrew.
+    if (/^\d+$/.test(String(current)) && running.indexOf(String(current)) === -1) running.push(String(current));
+    return [["-", "–"], ["abstain", "棄"]].concat(running.map(function (k) { return [k, k + "號"]; }));
+  }
+
+  function numberOptions(size) {
+    return [["-", "–"]].concat(seatOptions(size));
+  }
+
+  function badgeOptions(size) {
+    return [["-", "–"], ["tear", "撕毀"]].concat(seatOptions(size));
+  }
+
+  function toggleDeath(day, n) {
+    var i = day.deaths.indexOf(n);
+    if (i === -1) day.deaths.push(n); else day.deaths.splice(i, 1);
+    day.deaths.sort(function (a, b) { return a - b; });
+  }
+
+  function toggleMark(player, mark) {
+    player.mark = player.mark === mark ? null : mark;
+  }
+
+  function addDay(game) {
+    game.days.push(newDay(game.size));
+  }
+
+  function removeLastDay(game) {
+    if (game.days.length > 1) game.days.pop();
+  }
+
+  function addPk(block, size) {
+    if (block.pkVotes === null) block.pkVotes = newVotes(size);
+  }
+
+  function removePk(block) {
+    block.pkVotes = null;
+  }
+
   function load(storage) {
     var raw = storage.getItem(STORAGE_KEY);
     if (raw === null || raw === undefined) return { games: [] };
@@ -71,6 +143,18 @@
     newVotes: newVotes,
     newDay: newDay,
     createGame: createGame,
+    MARKS: MARKS,
+    cycleRun: cycleRun,
+    voteOptions: voteOptions,
+    sheriffVoteOptions: sheriffVoteOptions,
+    numberOptions: numberOptions,
+    badgeOptions: badgeOptions,
+    toggleDeath: toggleDeath,
+    toggleMark: toggleMark,
+    addDay: addDay,
+    removeLastDay: removeLastDay,
+    addPk: addPk,
+    removePk: removePk,
     load: load,
     save: save
   };

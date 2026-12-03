@@ -57,4 +57,47 @@ test("test_load_corrupt_backs_up", () => {
   assertEq(s.getItem(backupKey), "{broken");
 });
 
+test("test_cycle_run", () => {
+  const sh = WN.createGame(12, true, 1).sheriff;
+  WN.cycleRun(sh, 3); assertEq(sh.status["3"], "run");
+  WN.cycleRun(sh, 3); assertEq(sh.status["3"], "withdraw");
+  WN.cycleRun(sh, 3); assertEq("3" in sh.status, false);
+});
+test("test_vote_options_size10", () => {
+  const vals = WN.voteOptions(10).map(o => o[0]);
+  assertEq(vals.slice(0, 3), ["-", "abstain", "selfdestruct"]);
+  assertEq(vals.includes("11"), false); assertEq(vals.length, 13);
+});
+test("test_sheriff_vote_options_only_running", () => {
+  const sh = WN.createGame(12, true, 1).sheriff;
+  sh.status = { "5": "run", "2": "run", "7": "withdraw" };
+  assertEq(WN.sheriffVoteOptions(sh, "-").map(o => o[0]), ["-", "abstain", "2", "5"]);
+});
+test("test_sheriff_vote_options_keep_current", () => {
+  // Why: withdrawing must never silently erase a vote the user already recorded.
+  const sh = WN.createGame(12, true, 1).sheriff; sh.status = { "2": "run", "7": "withdraw" };
+  assertEq(WN.sheriffVoteOptions(sh, "7").map(o => o[0]), ["-", "abstain", "2", "7"]);
+});
+test("test_badge_options", () => assertEq(WN.badgeOptions(10).slice(0, 2).map(o => o[0]), ["-", "tear"]));
+test("test_toggle_death_multi_sorted", () => {
+  const d = WN.newDay(12); WN.toggleDeath(d, 10); WN.toggleDeath(d, 7);
+  assertEq(d.deaths, [7, 10]); WN.toggleDeath(d, 10); assertEq(d.deaths, [7]);
+});
+test("test_toggle_mark", () => {
+  const p = { mark: null, note: "" };
+  WN.toggleMark(p, "wolf"); assertEq(p.mark, "wolf");
+  WN.toggleMark(p, "third"); assertEq(p.mark, "third");
+  WN.toggleMark(p, "third"); assertEq(p.mark, null);
+});
+test("test_days_add_remove_keeps_first", () => {
+  const g = WN.createGame(10, false, 1);
+  WN.addDay(g); assertEq(g.days.length, 2);
+  WN.removeLastDay(g); WN.removeLastDay(g); assertEq(g.days.length, 1);
+});
+test("test_pk_add_remove", () => {
+  const d = WN.newDay(10); WN.addPk(d, 10); assertEq(d.pkVotes["10"], "-");
+  d.pkVotes["1"] = "4"; WN.addPk(d, 10); assertEq(d.pkVotes["1"], "4"); // second add is a no-op
+  WN.removePk(d); assertEq(d.pkVotes, null);
+});
+
 log(results.passed + " passed, " + results.failed + " failed");
