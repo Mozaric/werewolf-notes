@@ -1,0 +1,108 @@
+:root {
+  --bg: #f7f7f5;
+  --fg: #1d1d1b;
+  --muted: #6b6b66;
+  --line: #d6d6d0;
+  --accent: #e8a317;
+  --blue: #2563c9;
+  --red: #c93a2e;
+  --green: #2f9e4f;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+#app { max-width: 480px; margin: 0 auto; padding: 0 12px 48px; }
+
+h1 { font-size: 24px; text-align: center; margin: 16px 0; }
+h2, h3 { font-size: 16px; margin: 0; }
+
+button, select, input, textarea {
+  font: inherit;
+  font-size: 16px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 36px;
+}
+
+button { padding: 4px 10px; cursor: pointer; }
+select { padding: 4px 2px; max-width: 100%; }
+input[type="text"] { padding: 4px 8px; }
+/* Custom radio so the checked dot stays visible when disabled. */
+input[type="radio"] {
+  -webkit-appearance: none; appearance: none;
+  min-height: 0; width: 20px; height: 20px; margin: 0 4px 0 0; padding: 0;
+  border: 2px solid var(--fg); border-radius: 50%; vertical-align: middle;
+}
+input[type="radio"]:checked { background: radial-gradient(var(--fg) 0 45%, transparent 50%); }
+textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; }
+
+/* Keep view mode fully legible: no dimming on disabled controls. */
+button:disabled, select:disabled, input:disabled, textarea:disabled {
+  color: var(--fg);
+  opacity: 1;
+  cursor: default;
+}
+select:disabled { -webkit-text-fill-color: var(--fg); }
+input:disabled, textarea:disabled { -webkit-text-fill-color: var(--fg); }
+
+/* Home */
+.starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.starts button { padding: 12px 0; }
+.history-head { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+.history-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+.history-row .del { border: 0; background: transparent; }
+.empty { color: var(--muted); }
+
+/* Game header */
+header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: 8px; border-bottom: 1px solid var(--line); }
+header > div:first-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+header .title { font-weight: 600; }
+header .title button { border: 0; background: transparent; }
+header .label { margin-left: auto; color: var(--muted); }
+.title-input { flex: 1; min-width: 0; }
+.back { border: 0; background: transparent; }
+.tabs { display: flex; gap: 8px; margin: 8px 0; }
+.tab { flex: 1; }
+.tab.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.tab.active:disabled { color: var(--bg); }
+
+/* Blocks */
+.block { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.block > h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.row { margin: 8px 0; }
+.radio { margin-right: 12px; white-space: nowrap; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.chip { min-width: 40px; min-height: 40px; }
+.chip.run, .chip.on { background: var(--accent); border-color: var(--accent); }
+.chip.withdraw { background: var(--accent); border-color: var(--accent); text-decoration: line-through; }
+.chip.run:disabled, .chip.on:disabled, .chip.withdraw:disabled { background: var(--accent); }
+.chip.withdraw:disabled { text-decoration: line-through; }
+
+.votes-section > div:first-child { margin-top: 8px; }
+.votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 8px; }
+.vote-cell { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.vote-cell select { flex: 1; min-width: 0; }
+
+.player { margin: 8px 0 12px; }
+.mark { min-width: 40px; margin-left: 4px; }
+.mark.on { color: #fff; }
+.mark.on.blue { background: var(--blue); border-color: var(--blue); }
+.mark.on.red { background: var(--red); border-color: var(--red); }
+.mark.on.green { background: var(--green); border-color: var(--green); }
+.mark.on:disabled { color: #fff; }
+.mark.on.blue:disabled { background: var(--blue); }
+.mark.on.red:disabled { background: var(--red); }
+.mark.on.green:disabled { background: var(--green); }
+.mark.on:disabled { -webkit-text-fill-color: #fff; }

@@ -68,7 +68,6 @@
     var starts = [[10, false], [10, true], [12, false], [12, true]].map(function (s) {
       return h("button", {
         type: "button",
-        style: "font-size:16px;padding:12px 0",
         onclick: function () { startGame(s[0], s[1]); }
       }, s[0] + "人" + (s[1] ? "上警局" : "一般局"));
     });
@@ -76,7 +75,6 @@
     var rows = state.data.games.map(function (g) {
       return h("div", {
         class: "history-row",
-        style: "display:flex;align-items:center;justify-content:space-between;padding:8px 0;cursor:pointer",
         onclick: function () { location.hash = "#/game/" + g.id; }
       },
         h("div", {},
@@ -85,7 +83,6 @@
         h("button", {
           type: "button",
           class: "del",
-          style: "font-size:16px",
           onclick: function (e) {
             e.stopPropagation();
             if (!confirm("刪除這筆紀錄？")) return;
@@ -98,13 +95,12 @@
 
     mount(h("div", {},
       h("h1", {}, "狼人殺筆記"),
-      h("div", { class: "starts", style: "display:grid;grid-template-columns:1fr 1fr;gap:8px" }, starts),
-      h("div", { style: "display:flex;justify-content:space-between;align-items:center;margin-top:16px" },
-        h("h2", { style: "font-size:16px;margin:0" }, "歷史紀錄"),
+      h("div", { class: "starts" }, starts),
+      h("div", { class: "history-head" },
+        h("h2", {}, "歷史紀錄"),
         h("button", {
           type: "button",
           class: "clear-all",
-          style: "font-size:16px",
           onclick: function () {
             if (!confirm("確定清空所有紀錄？此動作無法復原。")) return;
             try {
@@ -160,7 +156,7 @@
         }, "✎"));
     }
     var done = false;
-    var input = h("input", { type: "text", class: "title-input", style: "font-size:16px" });
+    var input = h("input", { type: "text", class: "title-input" });
     input.value = game.title;
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); });
     input.addEventListener("blur", function () {
@@ -174,7 +170,7 @@
   }
 
   function select(opts, value, onchange) {
-    var sel = h("select", { style: "font-size:16px" }, opts.map(function (o) {
+    var sel = h("select", {}, opts.map(function (o) {
       var op = h("option", { value: o[0] }, o[1]);
       if (String(value) === o[0]) op.selected = true;
       return op;
@@ -188,12 +184,12 @@
       var r = h("input", { type: "radio", name: name, value: o[0] });
       r.checked = value === o[0];
       r.addEventListener("change", function () { onchange(o[0]); });
-      return h("label", { style: "margin-right:8px" }, r, o[1]);
+      return h("label", { class: "radio" }, r, o[1]);
     });
   }
 
   function chip(n, cls, onclick) {
-    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), style: "font-size:16px", onclick: onclick }, String(n));
+    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), onclick: onclick }, String(n));
   }
 
   function chipRow(size, clsOf, onclick) {
@@ -207,7 +203,7 @@
   }
 
   function noteBox(obj, key) {
-    return bindNote(h("textarea", { rows: "3", style: "width:100%;font-size:16px;box-sizing:border-box" }), obj, key);
+    return bindNote(h("textarea", { rows: "3" }), obj, key);
   }
 
   function speakRow(game, block, name) {
@@ -227,20 +223,20 @@
           return function (v) { block[key][k] = v; commit(game); };
         })(String(n)))));
     }
-    return h("div", { class: "votes", style: "display:grid;grid-template-columns:repeat(3,1fr);gap:4px" }, cells);
+    return h("div", { class: "votes" }, cells);
   }
 
   function voteSection(game, block, label, optsFn) {
     var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn)];
     if (block.pkVotes === null) {
       parts.push(h("button", {
-        type: "button", class: "edit-only", style: "font-size:16px",
+        type: "button", class: "edit-only",
         onclick: function () { WN.addPk(block, game.size); commit(game); }
       }, "+ PK 重投"));
     } else {
       parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn),
         h("button", {
-          type: "button", class: "edit-only", style: "font-size:16px",
+          type: "button", class: "edit-only",
           onclick: function () {
             if (!confirm("移除 PK 投票？")) return;
             WN.removePk(block);
@@ -269,7 +265,7 @@
     var rows = [
       h("h3", {}, "第" + N + "天",
         isLast && N >= 2 ? h("button", {
-          type: "button", class: "edit-only", style: "font-size:16px",
+          type: "button", class: "edit-only",
           onclick: function () {
             if (!confirm("刪除第" + N + "天？")) return;
             WN.removeLastDay(game);
@@ -301,7 +297,6 @@
           return h("button", {
             type: "button",
             class: "mark" + (p.mark === m[0] ? " on " + m[2] : ""),
-            style: "font-size:16px",
             onclick: function () { WN.toggleMark(p, m[0]); commit(game); }
           }, m[1]);
         })),
@@ -316,23 +311,22 @@
       return h("button", {
         type: "button",
         class: "tab" + (game.tab === t[0] ? " active" : ""),
-        style: "font-size:16px",
         onclick: function () { game.tab = t[0]; commit(game); }
       }, t[1]);
     });
     // View mode never keeps the title in inline-edit state.
     if (game.tab === "view") titleEditing = false;
     var root = h("div", { class: "game" },
-      h("header", { style: "position:sticky;top:0;background:#fff;z-index:1" },
+      h("header", {},
         h("div", {},
-          h("button", { type: "button", class: "back", style: "font-size:16px", onclick: function () { location.hash = "#/"; } }, "←"),
+          h("button", { type: "button", class: "back", onclick: function () { location.hash = "#/"; } }, "←"),
           renderTitle(game),
           h("span", { class: "label" }, formatLabel(game))),
         h("div", { class: "tabs" }, tabs)),
       game.hasSheriff ? sheriffSection(game) : null,
       game.days.map(function (d, i) { return daySection(game, d, i); }),
       h("button", {
-        type: "button", class: "edit-only", style: "font-size:16px",
+        type: "button", class: "edit-only",
         onclick: function () { WN.addDay(game); commit(game); }
       }, "+ 新增一天"),
       playersSection(game));
