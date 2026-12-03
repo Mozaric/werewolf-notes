@@ -220,20 +220,26 @@
         }, t);
       }));
     }));
-    var before = el.getBoundingClientRect().top;
     el.parentNode.insertBefore(bar, el);
     shortcutBar = bar;
-    // The bar pushes the box down; scroll by the same amount so the box stays where the keyboard left it.
-    window.scrollBy(0, el.getBoundingClientRect().top - before);
-    // Never leave the bar hidden under the sticky header.
-    var header = app.querySelector("header");
-    var gap = bar.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 4;
-    if (gap < 0) window.scrollBy(0, gap);
+    alignToKeyboard();
+    // The keyboard slides in after focus and shrinks the visual viewport; re-align once it settles.
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", alignToKeyboard);
+  }
+
+  // Scroll so the focused note box's bottom sits right on the keyboard's top (the visible area's bottom).
+  function alignToKeyboard() {
+    var bar = shortcutBar;
+    if (!bar || !bar.parentNode) return;
+    var vv = window.visualViewport;
+    var visibleBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    window.scrollBy(0, bar.nextSibling.getBoundingClientRect().bottom - visibleBottom);
   }
 
   function hideShortcuts(next) {
     var bar = shortcutBar;
     shortcutBar = null;
+    if (window.visualViewport) window.visualViewport.removeEventListener("resize", alignToKeyboard);
     if (!bar || !bar.parentNode) return;
     // Removing the bar pulls everything below it up; scroll back so the screen does not jump.
     // Skip that when focus moves to an earlier note box, which the removal does not move.
