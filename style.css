@@ -58,7 +58,7 @@ input[type="radio"] {
   border: 2px solid var(--fg); border-radius: 50%; vertical-align: middle;
 }
 input[type="radio"]:checked { background: radial-gradient(var(--fg) 0 45%, transparent 50%); }
-textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; }
+textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: none; overflow-y: auto; }
 textarea::placeholder { color: var(--idle); -webkit-text-fill-color: var(--idle); opacity: 1; }
 textarea:focus::placeholder { color: transparent; -webkit-text-fill-color: transparent; }
 
