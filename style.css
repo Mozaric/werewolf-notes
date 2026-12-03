@@ -78,6 +78,7 @@ input:disabled, textarea:disabled { -webkit-text-fill-color: var(--fg); }
 .starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .starts button { padding: 12px 0; }
 .history-head { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+.history-head h2 { color: var(--heading); }
 .history-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .history-row .del { border: 0; background: transparent; }
 .empty { color: var(--muted); }
@@ -133,4 +134,4 @@ select.set, select.set:disabled, .radio.on, textarea.filled {
 .mark.on.purple, .mark.on.purple:disabled { --c: var(--purple); --c-line: var(--purple-line); }
 .mark.on, .mark.on:disabled { color: var(--c); -webkit-text-fill-color: var(--c); border-color: var(--c-line); box-shadow: inset 0 0 0 1px var(--c-line); }
 
-.add { color: var(--cyan); border-color: var(--cyan-line); }
+.add, .clear-all { color: var(--cyan); border-color: var(--cyan-line); }
