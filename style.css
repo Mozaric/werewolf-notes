@@ -6,7 +6,6 @@
   --line: #3a3a3a;
   --accent: #1f7a6d;       /* running for sheriff / selected death (same green as other choices) */
   --accent-soft: #a8dcc8;  /* withdrawn: light green */
-  --note: #ffd98a;         /* text the user typed into notes */
   --heading: #5cc8ff;      /* section headings */
   --sel: #1f7a6d;          /* a chosen radio / dropdown value */
   --tab: #ffd23f;          /* the active tab */
@@ -51,7 +50,8 @@ input[type="radio"] {
   border: 2px solid var(--fg); border-radius: 50%; vertical-align: middle;
 }
 input[type="radio"]:checked { background: radial-gradient(var(--fg) 0 45%, transparent 50%); }
-textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; color: var(--note); -webkit-text-fill-color: var(--note); }
+textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; }
+textarea.filled { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
 
 /* Keep view mode fully legible: no dimming on disabled controls. */
 button:disabled, select:disabled, input:disabled, textarea:disabled {

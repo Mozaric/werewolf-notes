@@ -136,10 +136,13 @@
   }
 
   // Update obj[key] on every keystroke; save 500ms after typing stops. No re-render, so focus stays.
+  // Class "filled" marks a note that has text, so written notes stand out like chosen options.
   function bindNote(el, obj, key) {
     el.value = obj[key];
+    el.classList.toggle("filled", el.value !== "");
     el.addEventListener("input", function () {
       obj[key] = el.value;
+      el.classList.toggle("filled", el.value !== "");
       if (pendingTimer !== null) clearTimeout(pendingTimer);
       pendingTimer = setTimeout(persist, 500);
     });
