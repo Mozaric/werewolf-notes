@@ -4,8 +4,10 @@
   --fg: #e6e6e6;
   --muted: #8f8f8f;
   --line: #3a3a3a;
-  --accent: #e07b00;       /* running for sheriff / selected death */
-  --accent-soft: #f2c48d;  /* withdrawn: light orange */
+  --accent: #1f7a6d;       /* running for sheriff / selected death (same green as other choices) */
+  --accent-soft: #a8dcc8;  /* withdrawn: light green */
+  --note: #ffd98a;         /* text the user typed into notes */
+  --heading: #5cc8ff;      /* section headings */
   --sel: #1f7a6d;          /* a chosen radio / dropdown value */
   --tab: #ffd23f;          /* the active tab */
   --blue: #2f6fd6;
@@ -49,7 +51,7 @@ input[type="radio"] {
   border: 2px solid var(--fg); border-radius: 50%; vertical-align: middle;
 }
 input[type="radio"]:checked { background: radial-gradient(var(--fg) 0 45%, transparent 50%); }
-textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; }
+textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; color: var(--note); -webkit-text-fill-color: var(--note); }
 
 /* Keep view mode fully legible: no dimming on disabled controls. */
 button:disabled, select:disabled, input:disabled, textarea:disabled {
@@ -87,18 +89,16 @@ header .label { margin-left: auto; color: var(--muted); }
   font-size: 20px; padding: 6px 10px; border-left: 5px solid; border-radius: 4px; background: #1d1d1d;
 }
 .block > h3 button { font-size: 14px; font-weight: normal; margin-left: auto; }
-.sheriff > h3 { color: #ffa94d; border-color: #ffa94d; }
-.day > h3 { color: #5cc8ff; border-color: #5cc8ff; }
-.players > h3 { color: #c49bff; border-color: #c49bff; }
+.block > h3 { color: var(--heading); border-color: var(--heading); }
 .row { margin: 8px 0; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chip { min-width: 40px; min-height: 40px; }
 .chip.run, .chip.on { background: var(--accent); border-color: var(--accent); }
 .chip.run, .chip.on { color: #fff; }
-.chip.withdraw { background: var(--accent-soft); border-color: var(--accent-soft); color: #3a2a12; text-decoration: line-through; }
+.chip.withdraw { background: var(--accent-soft); border-color: var(--accent-soft); color: #12352c; text-decoration: line-through; }
 .chip.run:disabled, .chip.on:disabled { background: var(--accent); color: #fff; -webkit-text-fill-color: #fff; }
-.chip.withdraw:disabled { background: var(--accent-soft); color: #3a2a12; -webkit-text-fill-color: #3a2a12; text-decoration: line-through; }
+.chip.withdraw:disabled { background: var(--accent-soft); color: #12352c; -webkit-text-fill-color: #12352c; text-decoration: line-through; }
 
 /* Chosen values: colored only once something other than the default is picked. */
 select.set, select.set:disabled { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
