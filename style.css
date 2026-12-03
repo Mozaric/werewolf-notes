@@ -4,14 +4,17 @@
   --fg: #e6e6e6;
   --muted: #8f8f8f;
   --line: #3a3a3a;
-  --accent-soft: #b9ebcf;  /* withdrawn sheriff candidate: light green text */
   --heading: #ff9f43;      /* section headings: orange */
-  --sel: #1fa35c;          /* border of anything chosen */
+  --sel: #1f5a3a;          /* border of anything chosen: faint green */
   --sel-text: #4fd88a;     /* text of anything chosen (background stays unchanged) */
   --tab: #ffd23f;          /* the active tab */
   --blue: #5b9bff;         /* marks 好/神/民 */
   --red: #ff6b5e;          /* marks 壞/狼 */
   --purple: #b388ff;       /* mark 三: between red and blue */
+  /* Faint versions for borders: each border is a paler shade of its text color. */
+  --blue-line: #2a4777;
+  --red-line: #7a3630;
+  --purple-line: #523f78;
   --cyan: #22d3ee;         /* "add" buttons (+ PK 重投, + 新增一天) */
   --cyan-line: #1b5e69;    /* their fainter border */
   --idle: #9a9a9a;         /* text of unselected options */
@@ -102,8 +105,8 @@ header .label { margin-left: auto; color: var(--muted); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chip { min-width: 40px; min-height: 40px; }
-/* Withdrawn: light green text, struck through, dashed border. */
-.chip.withdraw, .chip.withdraw:disabled { border: 1px dashed var(--accent-soft); color: var(--accent-soft); -webkit-text-fill-color: var(--accent-soft); text-decoration: line-through; }
+/* Withdrawn: same green as chosen, told apart by the dashed border and strikethrough. */
+.chip.withdraw, .chip.withdraw:disabled { border: 1px dashed var(--sel); color: var(--sel-text); -webkit-text-fill-color: var(--sel-text); text-decoration: line-through; }
 
 /* Chosen values: colored only once something other than the default is picked. */
 .chip.run, .chip.on, .chip.run:disabled, .chip.on:disabled,
@@ -125,9 +128,9 @@ select.set, select.set:disabled, .radio.on, textarea.filled {
 .player { margin: 8px 0 12px; }
 .mark { min-width: 40px; margin-left: 4px; }
 /* Selected mark: text and border take the mark's color; background unchanged. */
-.mark.on.blue, .mark.on.blue:disabled { --c: var(--blue); }
-.mark.on.red, .mark.on.red:disabled { --c: var(--red); }
-.mark.on.purple, .mark.on.purple:disabled { --c: var(--purple); }
-.mark.on, .mark.on:disabled { color: var(--c); -webkit-text-fill-color: var(--c); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.mark.on.blue, .mark.on.blue:disabled { --c: var(--blue); --c-line: var(--blue-line); }
+.mark.on.red, .mark.on.red:disabled { --c: var(--red); --c-line: var(--red-line); }
+.mark.on.purple, .mark.on.purple:disabled { --c: var(--purple); --c-line: var(--purple-line); }
+.mark.on, .mark.on:disabled { color: var(--c); -webkit-text-fill-color: var(--c); border-color: var(--c-line); box-shadow: inset 0 0 0 1px var(--c-line); }
 
 .add { color: var(--cyan); border-color: var(--cyan-line); }
