@@ -82,6 +82,13 @@ test("test_vote_options_size10", () => {
   assertEq(vals.slice(0, 3), ["-", "abstain", "selfdestruct"]);
   assertEq(vals.includes("11"), false); assertEq(vals.length, 13);
 });
+test("test_seat_labels_two_digits", () => {
+  // Why: the user reads seats as 01..12 everywhere; values stay plain numbers so stored data is unchanged.
+  assertEq(WN.voteOptions(12)[3], ["1", "01"]);
+  assertEq(WN.voteOptions(12)[14], ["12", "12"]);
+  const sh = WN.createGame(12, true, 1).sheriff; sh.status = { "3": "run" };
+  assertEq(WN.sheriffVoteOptions(sh, "-")[2], ["3", "03"]);
+});
 test("test_sheriff_vote_options_only_running", () => {
   const sh = WN.createGame(12, true, 1).sheriff;
   sh.status = { "5": "run", "2": "run", "7": "withdraw" };

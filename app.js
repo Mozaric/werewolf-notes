@@ -192,8 +192,9 @@
     return input;
   }
 
+  // A select with a non-default value gets class "set" so the choice stands out.
   function select(opts, value, onchange) {
-    var sel = h("select", {}, opts.map(function (o) {
+    var sel = h("select", { class: String(value) === "-" ? "" : "set" }, opts.map(function (o) {
       var op = h("option", { value: o[0] }, o[1]);
       if (String(value) === o[0]) op.selected = true;
       return op;
@@ -207,12 +208,12 @@
       var r = h("input", { type: "radio", name: name, value: o[0] });
       r.checked = value === o[0];
       r.addEventListener("change", function () { onchange(o[0]); });
-      return h("label", { class: "radio" }, r, o[1]);
+      return h("label", { class: "radio" + (r.checked ? " on" : "") }, r, o[1]);
     });
   }
 
   function chip(n, cls, onclick) {
-    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), onclick: onclick }, String(n));
+    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), onclick: onclick }, WN.seatLabel(n));
   }
 
   function chipRow(size, clsOf, onclick) {
@@ -238,26 +239,29 @@
   }
 
   // votes: "votes" or "pkVotes"; optsFn(current) returns the options for one voter.
-  function voteGrid(game, block, key, optsFn) {
+  // lockedFn(n), when given, returns true for voters who may not vote (their select is disabled).
+  function voteGrid(game, block, key, optsFn, lockedFn) {
     var cells = [];
     for (var n = 1; n <= game.size; n++) {
-      cells.push(h("label", { class: "vote-cell" }, n + "→",
-        select(optsFn(block[key][String(n)]), block[key][String(n)], (function (k) {
-          return function (v) { block[key][k] = v; commit(game); };
-        })(String(n)))));
+      var sel = select(optsFn(block[key][String(n)]), block[key][String(n)], (function (k) {
+        return function (v) { block[key][k] = v; commit(game); };
+      })(String(n)));
+      var locked = lockedFn ? lockedFn(n) : false;
+      if (locked) sel.disabled = true;
+      cells.push(h("label", { class: "vote-cell" + (locked ? " locked" : "") }, WN.seatLabel(n) + "→", sel));
     }
     return h("div", { class: "votes" }, cells);
   }
 
-  function voteSection(game, block, label, optsFn) {
-    var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn)];
+  function voteSection(game, block, label, optsFn, lockedFn) {
+    var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn, lockedFn)];
     if (block.pkVotes === null) {
       parts.push(h("button", {
         type: "button", class: "edit-only",
         onclick: function () { WN.addPk(block, game.size); commit(game); }
       }, "+ PK 重投"));
     } else {
-      parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn),
+      parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn, lockedFn),
         h("button", {
           type: "button", class: "edit-only",
           onclick: function () {
@@ -277,7 +281,9 @@
       row("上警：", chipRow(game.size, function (n) { return s.status[String(n)] || ""; },
         function (n) { WN.cycleRun(s, n); commit(game); })),
       speakRow(game, s, "sheriff-dir"),
-      voteSection(game, s, "投票(支持)：", function (cur) { return WN.sheriffVoteOptions(s, cur); }),
+      // Anyone who went up (running or withdrawn) does not vote in the sheriff election.
+      voteSection(game, s, "投票(支持)：", function (cur) { return WN.sheriffVoteOptions(s, cur); },
+        function (n) { return !!s.status[String(n)]; }),
       row("警長：", select(WN.numberOptions(game.size), s.chief, function (v) { s.chief = v; commit(game); })),
       noteBox(s, "note"));
   }
@@ -316,7 +322,7 @@
     function playerRow(n) {
       var p = game.players[String(n)];
       return h("div", { class: "player" },
-        h("div", {}, n + "號 ", WN.MARKS.map(function (m) {
+        h("div", {}, WN.seatLabel(n) + "號 ", WN.MARKS.map(function (m) {
           return h("button", {
             type: "button",
             class: "mark" + (p.mark === m[0] ? " on " + m[2] : ""),

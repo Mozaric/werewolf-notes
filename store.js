@@ -63,9 +63,15 @@
     else delete sheriff.status[key];
   }
 
+  // Two-digit seat label: 1 -> "01".
+  function seatLabel(n) {
+    n = Number(n);
+    return n < 10 ? "0" + n : String(n);
+  }
+
   function seatOptions(size) {
     var opts = [];
-    for (var i = 1; i <= size; i++) opts.push([String(i), i + "號"]);
+    for (var i = 1; i <= size; i++) opts.push([String(i), seatLabel(i)]);
     return opts;
   }
 
@@ -81,7 +87,7 @@
       .map(String);
     // Keep a previously recorded vote visible even if that candidate withdrew.
     if (/^\d+$/.test(String(current)) && running.indexOf(String(current)) === -1) running.push(String(current));
-    return [["-", "–"], ["abstain", "棄"]].concat(running.map(function (k) { return [k, k + "號"]; }));
+    return [["-", "–"], ["abstain", "棄"]].concat(running.map(function (k) { return [k, seatLabel(k)]; }));
   }
 
   function numberOptions(size) {
@@ -145,6 +151,7 @@
     newDay: newDay,
     createGame: createGame,
     MARKS: MARKS,
+    seatLabel: seatLabel,
     cycleRun: cycleRun,
     voteOptions: voteOptions,
     sheriffVoteOptions: sheriffVoteOptions,

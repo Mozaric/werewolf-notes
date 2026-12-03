@@ -1,11 +1,15 @@
 :root {
-  --bg: #f7f7f5;
-  --fg: #1d1d1b;
-  --muted: #6b6b66;
-  --line: #d6d6d0;
-  --accent: #e8a317;
-  --blue: #2563c9;
-  --red: #c93a2e;
+  color-scheme: dark;
+  --bg: #121212;
+  --fg: #e6e6e6;
+  --muted: #8f8f8f;
+  --line: #3a3a3a;
+  --accent: #e07b00;       /* running for sheriff / selected death */
+  --accent-soft: #f2c48d;  /* withdrawn: light orange */
+  --sel: #1f7a6d;          /* a chosen radio / dropdown value */
+  --tab: #ffd23f;          /* the active tab */
+  --blue: #2f6fd6;
+  --red: #d0453a;
   --green: #2f9e4f;
 }
 
@@ -73,27 +77,42 @@ header .label { margin-left: auto; color: var(--muted); }
 .title-input { flex: 1; min-width: 0; }
 .back { border: 0; background: transparent; }
 .tabs { display: flex; gap: 8px; margin: 8px 0; }
-.tab { flex: 1; }
-.tab.active { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.tab.active:disabled { color: var(--bg); }
+.tab { flex: 1; color: var(--muted); }
+.tab.active { background: var(--tab); color: #111; border-color: var(--tab); font-weight: 700; box-shadow: 0 0 0 2px var(--tab); }
 
 /* Blocks */
-.block { padding: 12px 0; border-bottom: 1px solid var(--line); }
-.block > h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.block { padding: 16px 0; border-bottom: 2px solid var(--line); }
+.block > h3 {
+  display: flex; align-items: center; gap: 8px; margin: 4px 0 10px;
+  font-size: 20px; padding: 6px 10px; border-left: 5px solid; border-radius: 4px; background: #1d1d1d;
+}
+.block > h3 button { font-size: 14px; font-weight: normal; margin-left: auto; }
+.sheriff > h3 { color: #ffa94d; border-color: #ffa94d; }
+.day > h3 { color: #5cc8ff; border-color: #5cc8ff; }
+.players > h3 { color: #c49bff; border-color: #c49bff; }
 .row { margin: 8px 0; }
-.radio { margin-right: 12px; white-space: nowrap; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chip { min-width: 40px; min-height: 40px; }
 .chip.run, .chip.on { background: var(--accent); border-color: var(--accent); }
-.chip.withdraw { background: var(--accent); border-color: var(--accent); text-decoration: line-through; }
-.chip.run:disabled, .chip.on:disabled, .chip.withdraw:disabled { background: var(--accent); }
-.chip.withdraw:disabled { text-decoration: line-through; }
+.chip.run, .chip.on { color: #fff; }
+.chip.withdraw { background: var(--accent-soft); border-color: var(--accent-soft); color: #3a2a12; text-decoration: line-through; }
+.chip.run:disabled, .chip.on:disabled { background: var(--accent); color: #fff; -webkit-text-fill-color: #fff; }
+.chip.withdraw:disabled { background: var(--accent-soft); color: #3a2a12; -webkit-text-fill-color: #3a2a12; text-decoration: line-through; }
+
+/* Chosen values: colored only once something other than the default is picked. */
+select.set, select.set:disabled { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
+.radio { display: inline-flex; align-items: center; margin-right: 8px; white-space: nowrap; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 18px; }
+.radio.on { background: var(--sel); border-color: var(--sel); color: #fff; }
+.radio.on input[type="radio"] { border-color: #fff; background: radial-gradient(#fff 0 45%, transparent 50%); }
 
 .votes-section > div:first-child { margin-top: 8px; }
-.votes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 8px; }
+.votes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
 .vote-cell { display: flex; align-items: center; gap: 2px; min-width: 0; }
-.vote-cell select { flex: 1; min-width: 0; }
+.vote-cell select { flex: 1; min-width: 0; width: 100%; padding: 4px 0; }
+/* Sheriff candidates cannot vote: visibly locked. */
+.vote-cell.locked { color: var(--muted); }
+.vote-cell.locked select, .vote-cell.locked select:disabled { background: #1c1c1c; border-color: #2a2a2a; border-style: dashed; color: #555; -webkit-text-fill-color: #555; }
 
 .player { margin: 8px 0 12px; }
 .mark { min-width: 40px; margin-left: 4px; }
