@@ -56,6 +56,20 @@ test("test_load_corrupt_backs_up", () => {
   const backupKey = [...s.keys()].find(k => k.startsWith("werewolf-notes-v1-corrupt-"));
   assertEq(s.getItem(backupKey), "{broken");
 });
+test("test_load_corrupt_backup_failure_throws", () => {
+  // Why: if the backup cannot be written, load must signal failure (so the app stops saving)
+  // instead of returning empty data, because the next save would overwrite the only copy.
+  const s = fakeStorage(); s.setItem(WN.STORAGE_KEY, "{broken");
+  const realSet = s.setItem;
+  s.setItem = function (k, v) {
+    if (k.indexOf("-corrupt-") !== -1) throw new Error("quota");
+    realSet(k, v);
+  };
+  let threw = false;
+  try { WN.load(s); } catch (e) { threw = true; }
+  assertEq(threw, true);
+  assertEq(s.getItem(WN.STORAGE_KEY), "{broken");
+});
 
 test("test_cycle_run", () => {
   const sh = WN.createGame(12, true, 1).sheriff;

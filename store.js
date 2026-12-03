@@ -128,6 +128,7 @@
     } catch (e) {
       // Keep the raw string so the next save cannot destroy the only copy.
       var backupKey = STORAGE_KEY + "-corrupt-" + Date.now();
+      // If this throws, let it propagate: the caller must stop saving so the corrupt original survives.
       storage.setItem(backupKey, raw);
       console.error("Corrupt data, backed up to", backupKey);
       return { games: [] };

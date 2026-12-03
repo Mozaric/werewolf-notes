@@ -3,10 +3,23 @@
   var state = { data: { games: [] } };
   var app = document.getElementById("app");
 
+  // False once storage is unusable; then nothing is ever written (a failed load may hide corrupt data).
+  var storageOk = true;
+  var alerted = false;
+
+  function warnStorage() {
+    if (alerted) return;
+    alerted = true;
+    alert("無法存取瀏覽器儲存空間，本次紀錄不會被保存");
+  }
+
   try {
     state.data = WN.load(localStorage);
   } catch (e) {
+    storageOk = false;
     console.error("Failed to load data", e);
+    // Defer so the alert does not block the first render.
+    setTimeout(warnStorage, 0);
   }
 
   var pendingTimer = null;
@@ -14,10 +27,12 @@
   function persist() {
     // Any save supersedes a pending debounced save.
     if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
+    if (!storageOk) return;
     try {
       WN.save(localStorage, state.data);
     } catch (e) {
       console.error("Failed to save data", e);
+      warnStorage();
     }
   }
 
@@ -139,9 +154,12 @@
   }
 
   var titleEditing = false;
+  // Finishes the title edit currently in progress (null when none); route() uses it so a typed title is not lost.
+  var finishTitleEdit = null;
 
   function renderTitle(game) {
     if (!titleEditing) {
+      finishTitleEdit = null;
       return h("span", { class: "title" },
         game.title,
         h("button", {
@@ -159,13 +177,18 @@
     var input = h("input", { type: "text", class: "title-input" });
     input.value = game.title;
     input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); });
-    input.addEventListener("blur", function () {
+    // Swap only the input node: a full re-render here would remove the mousedown target and swallow the tap.
+    function finish() {
       if (done) return;
       done = true;
       titleEditing = false;
+      finishTitleEdit = null;
       game.title = input.value.trim() === "" ? "無標題" : input.value.trim();
-      commit(game);
-    });
+      persist();
+      input.replaceWith(renderTitle(game));
+    }
+    finishTitleEdit = finish;
+    input.addEventListener("blur", finish);
     return input;
   }
 
@@ -306,6 +329,15 @@
     return h("section", { class: "block players" }, rows);
   }
 
+  // Set by route(): true when this game page was opened from the home page in this page load.
+  var cameFromHome = false;
+
+  function goHome() {
+    flush();
+    if (cameFromHome) history.back();
+    else location.replace("#/");
+  }
+
   function renderGame(game) {
     var tabs = [["edit", "編輯"], ["view", "檢視"]].map(function (t) {
       return h("button", {
@@ -319,7 +351,7 @@
     var root = h("div", { class: "game" },
       h("header", {},
         h("div", {},
-          h("button", { type: "button", class: "back", onclick: function () { location.hash = "#/"; } }, "←"),
+          h("button", { type: "button", class: "back", onclick: goHome }, "←"),
           renderTitle(game),
           h("span", { class: "label" }, formatLabel(game))),
         h("div", { class: "tabs" }, tabs)),
@@ -333,7 +365,10 @@
     if (game.tab === "view") {
       // Lock everything except tabs and back; drop edit-only controls.
       Array.prototype.forEach.call(root.querySelectorAll("input, select, textarea, button"), function (el) {
-        if (!el.matches(".tab, .back")) el.disabled = true;
+        if (el.matches(".tab, .back")) return;
+        // Read-only (not disabled) textareas still touch-scroll on iOS Safari.
+        if (el.tagName === "TEXTAREA") el.readOnly = true;
+        else el.disabled = true;
       });
       Array.prototype.forEach.call(root.querySelectorAll(".edit-only"), function (el) {
         el.parentNode.removeChild(el);
@@ -347,15 +382,23 @@
     if (document.visibilityState === "hidden") flush();
   });
 
+  var lastWasHome = false;
+
   function route() {
+    if (finishTitleEdit) finishTitleEdit();
     flush();
     titleEditing = false;
     var m = /^#\/game\/(.+)$/.exec(location.hash);
     var game = m && state.data.games.filter(function (g) { return g.id === m[1]; })[0];
     if (game) {
+      cameFromHome = lastWasHome;
+      lastWasHome = false;
       renderGame(game);
+    } else if (location.hash !== "#/") {
+      // Redirect without a history entry; the resulting hashchange renders home.
+      location.replace("#/");
     } else {
-      if (location.hash !== "#/") location.hash = "#/";
+      lastWasHome = true;
       renderHome();
     }
   }
