@@ -209,18 +209,22 @@
   function showShortcuts(el, size) {
     var bar = h("div", { class: "shortcuts" }, WN.shortcuts(size).map(function (row) {
       return h("div", { class: "shortcut-row" }, row.map(function (t) {
+        var close = t === WN.CLOSE;
         return h("button", {
           type: "button",
+          class: close ? "close" : "",
           // Cancel mousedown so the note box keeps focus and the keyboard stays open.
           onmousedown: function (e) { e.preventDefault(); },
-          onclick: function () { insertShortcut(el, t); }
+          // Close leaves the note box; its blur handler then removes the bar.
+          onclick: function () { if (close) el.blur(); else insertShortcut(el, t); }
         }, t);
       }));
     }));
+    var before = el.getBoundingClientRect().top;
     el.parentNode.insertBefore(bar, el);
     shortcutBar = bar;
     // The bar pushes the box down; scroll by the same amount so the box stays where the keyboard left it.
-    window.scrollBy(0, bar.offsetHeight);
+    window.scrollBy(0, el.getBoundingClientRect().top - before);
     // Never leave the bar hidden under the sticky header.
     var header = app.querySelector("header");
     var gap = bar.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 4;
@@ -231,11 +235,12 @@
     var bar = shortcutBar;
     shortcutBar = null;
     if (!bar || !bar.parentNode) return;
-    var height = bar.offsetHeight;
-    // Moving to a later note box: removing the bar would pull that box up, so scroll back to keep it in place.
-    var shift = next && (bar.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
+    // Removing the bar pulls everything below it up; scroll back so the screen does not jump.
+    // Skip that when focus moves to an earlier note box, which the removal does not move.
+    var shift = !(next && (bar.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_PRECEDING));
+    var below = bar.nextSibling, before = below.getBoundingClientRect().top;
     bar.parentNode.removeChild(bar);
-    if (shift) window.scrollBy(0, -height);
+    if (shift) window.scrollBy(0, below.getBoundingClientRect().top - before);
   }
 
   function noteBox(game, obj, key) {

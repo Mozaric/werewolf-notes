@@ -34,12 +34,14 @@
   // The 換行 button is shown as a symbol and inserts a line break.
   var NEWLINE = "↵";
   // The backspace button, also shown as a symbol.
-  var BACKSPACE = "⌫";
+  var BACKSPACE = "⇦";
+  // Closes the bar and leaves the note box (handled by the page, never inserted as text).
+  var CLOSE = "✕";
   // Word rows exactly as the user laid them out.
   var WORD_ROWS = [
-    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", BACKSPACE],
-    ["跳", "發", "警長", "預", "女", "獵", "騎", "，", NEWLINE]
+    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向", NEWLINE],
+    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", "，"],
+    ["跳", "發", "警長", "預", "女", "獵", "騎"]
   ];
 
   // Two-digit seat label: 1 -> "01".
@@ -49,12 +51,15 @@
   }
 
   // Shortcut button rows for note boxes: seats 01..size in two equal rows (6+6 or 5+5), then the word rows.
+  // The seat rows end with close and backspace, so the control keys sit at the right edge.
   function shortcuts(size) {
     var rows = [], perRow = Math.ceil(size / 2);
     for (var i = 1; i <= size; i++) {
       if ((i - 1) % perRow === 0) rows.push([]);
       rows[rows.length - 1].push(seatLabel(i));
     }
+    rows[0].push(CLOSE);
+    rows[1].push(BACKSPACE);
     return rows.concat(WORD_ROWS);
   }
 
@@ -106,6 +111,7 @@
 
   window.WN = {
     STORAGE_KEY: STORAGE_KEY,
+    CLOSE: CLOSE,
     createGame: createGame,
     MARKS: MARKS,
     seatLabel: seatLabel,

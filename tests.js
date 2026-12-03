@@ -76,12 +76,12 @@ test("test_load_corrupt_backup_failure_throws", () => {
 test("test_shortcuts_seats_then_words", () => {
   // Why: the user taps these instead of typing; seats match the table size, and word rows follow the user's layout.
   assertEq(WN.shortcuts(12), [
-    ["01", "02", "03", "04", "05", "06"], ["07", "08", "09", "10", "11", "12"],
-    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", "⌫"],
-    ["跳", "發", "警長", "預", "女", "獵", "騎", "，", "↵"]]);
+    ["01", "02", "03", "04", "05", "06", "✕"], ["07", "08", "09", "10", "11", "12", "⇦"],
+    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向", "↵"],
+    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", "，"],
+    ["跳", "發", "警長", "預", "女", "獵", "騎"]]);
   // 10 players: two rows of five, not 6+4.
-  assertEq(WN.shortcuts(10).slice(0, 2), [["01", "02", "03", "04", "05"], ["06", "07", "08", "09", "10"]]);
+  assertEq(WN.shortcuts(10).slice(0, 2), [["01", "02", "03", "04", "05", "✕"], ["06", "07", "08", "09", "10", "⇦"]]);
 });
 test("test_insert_snippet_adds_space_at_caret", () => {
   // Why: taps land where the caret is, and the trailing space keeps 05 then 06 from becoming "0506".
@@ -92,9 +92,9 @@ test("test_insert_snippet_adds_space_at_caret", () => {
 });
 test("test_backspace_button_deletes_like_the_key", () => {
   // Why: fixing a wrong tap must not need the keyboard; it removes one character, or the selection if any.
-  assertEq(WN.applyShortcut("05 06 ", 6, 6, "⌫"), { value: "05 06", caret: 5 });
-  assertEq(WN.applyShortcut("05 06 ", 3, 5, "⌫"), { value: "05  ", caret: 3 });
-  assertEq(WN.applyShortcut("05", 0, 0, "⌫"), { value: "05", caret: 0 });
+  assertEq(WN.applyShortcut("05 06 ", 6, 6, "⇦"), { value: "05 06", caret: 5 });
+  assertEq(WN.applyShortcut("05 06 ", 3, 5, "⇦"), { value: "05  ", caret: 3 });
+  assertEq(WN.applyShortcut("05", 0, 0, "⇦"), { value: "05", caret: 0 });
 });
 test("test_newline_button_inserts_line_break", () => {
   // Why: the ↵ (換行) button starts a new line for the next record; a label or trailing space there would be noise.

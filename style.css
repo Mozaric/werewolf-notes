@@ -17,6 +17,8 @@
   --purple-line: #523f78;
   --cyan: #22d3ee;         /* add/remove buttons (+ PK 重投, + 新增一天, ✕ 移除 PK, 刪除這天) */
   --cyan-line: #1b5e69;    /* their fainter border */
+  --alert: #ff4d4d;        /* close button of the shortcut bar: bright red */
+  --alert-line: #7a2626;   /* its fainter border */
   --idle: #9a9a9a;         /* text of unselected options */
   --idle-line: #2c2c2c;    /* border of unselected options */
 }
@@ -113,3 +115,4 @@ textarea.filled {
 .shortcuts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding: 6px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 8px; }
 .shortcut-row { display: flex; gap: 4px; }
 .shortcuts button { flex: 1 1 0; white-space: nowrap; min-height: 34px; padding: 0 2px; font-size: 15px; }
+.shortcuts .close { color: var(--alert); border-color: var(--alert-line); }
