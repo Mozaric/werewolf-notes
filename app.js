@@ -261,7 +261,7 @@
     var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn, lockedFn)];
     if (block.pkVotes === null) {
       parts.push(h("button", {
-        type: "button", class: "edit-only",
+        type: "button", class: "edit-only add",
         onclick: function () { WN.addPk(block, game.size); commit(game); }
       }, "+ PK 重投"));
     } else {
@@ -369,7 +369,7 @@
       game.hasSheriff ? sheriffSection(game) : null,
       game.days.map(function (d, i) { return daySection(game, d, i); }),
       h("button", {
-        type: "button", class: "edit-only",
+        type: "button", class: "edit-only add",
         onclick: function () { WN.addDay(game); commit(game); }
       }, "+ 新增一天"),
       playersSection(game));

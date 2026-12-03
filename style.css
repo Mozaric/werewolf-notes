@@ -9,9 +9,11 @@
   --sel: #1fa35c;          /* border of anything chosen */
   --sel-text: #4fd88a;     /* text of anything chosen (background stays unchanged) */
   --tab: #ffd23f;          /* the active tab */
-  --blue: #2f6fd6;
-  --red: #d0453a;
-  --purple: #8a4fd0;       /* third-party mark: between red and blue */
+  --blue: #5b9bff;         /* marks 好/神/民 */
+  --red: #ff6b5e;          /* marks 壞/狼 */
+  --purple: #b388ff;       /* mark 三: between red and blue */
+  --cyan: #22d3ee;         /* "add" buttons (+ PK 重投, + 新增一天) */
+  --cyan-line: #1b5e69;    /* their fainter border */
   --idle: #9a9a9a;         /* text of unselected options */
   --idle-line: #2c2c2c;    /* border of unselected options */
 }
@@ -122,12 +124,10 @@ select.set, select.set:disabled, .radio.on, textarea.filled {
 
 .player { margin: 8px 0 12px; }
 .mark { min-width: 40px; margin-left: 4px; }
-.mark.on { color: #fff; -webkit-text-fill-color: #fff; }
-.mark.on.blue { background: var(--blue); border-color: var(--blue); }
-.mark.on.red { background: var(--red); border-color: var(--red); }
-.mark.on.purple { background: var(--purple); border-color: var(--purple); }
-.mark.on:disabled { color: #fff; }
-.mark.on.blue:disabled { background: var(--blue); }
-.mark.on.red:disabled { background: var(--red); }
-.mark.on.purple:disabled { background: var(--purple); }
-.mark.on:disabled { -webkit-text-fill-color: #fff; }
+/* Selected mark: text and border take the mark's color; background unchanged. */
+.mark.on.blue, .mark.on.blue:disabled { --c: var(--blue); }
+.mark.on.red, .mark.on.red:disabled { --c: var(--red); }
+.mark.on.purple, .mark.on.purple:disabled { --c: var(--purple); }
+.mark.on, .mark.on:disabled { color: var(--c); -webkit-text-fill-color: var(--c); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+
+.add { color: var(--cyan); border-color: var(--cyan-line); }
