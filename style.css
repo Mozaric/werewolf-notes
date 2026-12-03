@@ -4,11 +4,10 @@
   --fg: #e6e6e6;
   --muted: #8f8f8f;
   --line: #3a3a3a;
-  --accent: #1fa35c;       /* running for sheriff / selected death (same green as other choices) */
-  --accent-soft: #b9ebcf;  /* withdrawn: light green */
+  --accent-soft: #b9ebcf;  /* withdrawn sheriff candidate: light green text */
   --heading: #ff9f43;      /* section headings: orange */
-  --ring: #6fe3a3;         /* inner ring on chosen green items */
-  --sel: #1fa35c;          /* a chosen radio / dropdown value */
+  --sel: #1fa35c;          /* border of anything chosen */
+  --sel-text: #4fd88a;     /* text of anything chosen (background stays unchanged) */
   --tab: #ffd23f;          /* the active tab */
   --blue: #2f6fd6;
   --red: #d0453a;
@@ -55,7 +54,6 @@ input[type="radio"] {
 }
 input[type="radio"]:checked { background: radial-gradient(var(--fg) 0 45%, transparent 50%); }
 textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: vertical; }
-textarea.filled { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
 textarea::placeholder { color: var(--idle); -webkit-text-fill-color: var(--idle); opacity: 1; }
 textarea:focus::placeholder { color: transparent; -webkit-text-fill-color: transparent; }
 
@@ -102,18 +100,17 @@ header .label { margin-left: auto; color: var(--muted); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .chip { min-width: 40px; min-height: 40px; }
-.chip.run, .chip.on { background: var(--accent); border-color: var(--accent); }
-.chip.run, .chip.on { color: #fff; -webkit-text-fill-color: #fff; }
-.chip.withdraw { background: var(--accent-soft); border-color: var(--accent-soft); color: #12352c; -webkit-text-fill-color: #12352c; text-decoration: line-through; }
-.chip.run:disabled, .chip.on:disabled { background: var(--accent); color: #fff; -webkit-text-fill-color: #fff; }
-.chip.withdraw:disabled { background: var(--accent-soft); color: #12352c; -webkit-text-fill-color: #12352c; text-decoration: line-through; }
+/* Withdrawn: light green text, struck through, dashed border. */
+.chip.withdraw, .chip.withdraw:disabled { border: 1px dashed var(--accent-soft); color: var(--accent-soft); -webkit-text-fill-color: var(--accent-soft); text-decoration: line-through; }
 
 /* Chosen values: colored only once something other than the default is picked. */
-select.set, select.set:disabled { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
+.chip.run, .chip.on, .chip.run:disabled, .chip.on:disabled,
+select.set, select.set:disabled, .radio.on, textarea.filled {
+  color: var(--sel-text); -webkit-text-fill-color: var(--sel-text);
+  border-color: var(--sel); box-shadow: inset 0 0 0 1px var(--sel);
+}
 .radio { display: inline-flex; align-items: center; margin-right: 8px; white-space: nowrap; padding: 4px 10px 4px 6px; border: 1px solid var(--line); border-radius: 18px; }
-.radio.on { background: var(--sel); border-color: var(--sel); color: #fff; -webkit-text-fill-color: #fff; }
-.chip.run, .chip.on, select.set, .radio.on, textarea.filled { box-shadow: inset 0 0 0 2px var(--ring); }
-.radio.on input[type="radio"] { border-color: #fff; background: radial-gradient(#fff 0 45%, transparent 50%); }
+.radio.on input[type="radio"] { border-color: var(--sel-text); background: radial-gradient(var(--sel-text) 0 45%, transparent 50%); }
 
 .votes-section > div:first-child { margin-top: 8px; }
 .votes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin: 4px 0 8px; }
