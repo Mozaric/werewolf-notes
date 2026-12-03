@@ -109,7 +109,8 @@ textarea.filled {
 
 .add, .remove, .clear-all, .shortcuts button { color: var(--cyan); border-color: var(--cyan-line); }
 
-/* Shortcut bar above the focused note box: seats six per row, words wrap and stretch to fill. */
-.shortcuts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; padding: 6px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 8px; }
-.shortcuts button { flex: 1 0 auto; min-height: 34px; padding: 0 6px; font-size: 15px; }
+/* Shortcut bar above the focused note box: fixed rows; seats keep a sixth of the width, words share their row. */
+.shortcuts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding: 6px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 8px; }
+.shortcut-row { display: flex; gap: 4px; }
+.shortcuts button { flex: 1 1 0; min-width: 0; min-height: 34px; padding: 0 2px; font-size: 15px; }
 .shortcuts .seat { flex: 0 0 calc((100% - 20px) / 6); }

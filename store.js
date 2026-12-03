@@ -33,14 +33,12 @@
 
   // The 換行 button is shown as a symbol and inserts a line break.
   var NEWLINE = "↵";
-  // Grouped by kind, roughly in game order: sheriff, night result, speaking, claims, checks, voting, formatting.
-  var WORDS = ["上警", "退水", "警長",
-    "昨晚", "平安夜",
-    "發言", "順向", "逆向",
-    "跳", "預", "女",
-    "發", "查殺", "金水", "銀水",
-    "投票", "棄票", "出局",
-    "，", NEWLINE];
+  // Word rows exactly as the user laid them out.
+  var WORD_ROWS = [
+    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
+    ["發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
+    ["警長", "預", "女", "獵", "騎", "出局", "，", NEWLINE]
+  ];
 
   // Two-digit seat label: 1 -> "01".
   function seatLabel(n) {
@@ -48,11 +46,14 @@
     return n < 10 ? "0" + n : String(n);
   }
 
-  // Shortcut buttons for note boxes: seats 01..size, then the common words.
+  // Shortcut button rows for note boxes: seats 01..size six per row, then the word rows.
   function shortcuts(size) {
-    var list = [];
-    for (var i = 1; i <= size; i++) list.push(seatLabel(i));
-    return list.concat(WORDS);
+    var rows = [];
+    for (var i = 1; i <= size; i++) {
+      if ((i - 1) % 6 === 0) rows.push([]);
+      rows[rows.length - 1].push(seatLabel(i));
+    }
+    return rows.concat(WORD_ROWS);
   }
 
   // Replace text[start, end) with snippet plus a trailing space, so consecutive taps never run together.

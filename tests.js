@@ -74,13 +74,13 @@ test("test_load_corrupt_backup_failure_throws", () => {
 });
 
 test("test_shortcuts_seats_then_words", () => {
-  // Why: the user taps these instead of typing; seats must match the table size and read as 01..N.
-  const s12 = WN.shortcuts(12);
-  assertEq(s12.slice(0, 2), ["01", "02"]); assertEq(s12[11], "12");
-  assertEq(s12.slice(12), ["上警", "退水", "警長", "昨晚", "平安夜", "發言", "順向", "逆向",
-    "跳", "預", "女", "發", "查殺", "金水", "銀水", "投票", "棄票", "出局", "，", "↵"]);
-  const s10 = WN.shortcuts(10);
-  assertEq(s10.includes("11"), false); assertEq(s10[10], "上警");
+  // Why: the user taps these instead of typing; seats match the table size, and word rows follow the user's layout.
+  assertEq(WN.shortcuts(12), [
+    ["01", "02", "03", "04", "05", "06"], ["07", "08", "09", "10", "11", "12"],
+    ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
+    ["發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
+    ["警長", "預", "女", "獵", "騎", "出局", "，", "↵"]]);
+  assertEq(WN.shortcuts(10)[1], ["07", "08", "09", "10"]);
 });
 test("test_insert_snippet_adds_space_at_caret", () => {
   // Why: taps land where the caret is, and the trailing space keeps 05 then 06 from becoming "0506".

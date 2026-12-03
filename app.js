@@ -207,14 +207,16 @@
   }
 
   function showShortcuts(el, size) {
-    var bar = h("div", { class: "shortcuts" }, WN.shortcuts(size).map(function (t) {
-      return h("button", {
-        type: "button",
-        class: /^\d+$/.test(t) ? "seat" : "",
-        // Cancel mousedown so the note box keeps focus and the keyboard stays open.
-        onmousedown: function (e) { e.preventDefault(); },
-        onclick: function () { insertShortcut(el, t); }
-      }, t);
+    var bar = h("div", { class: "shortcuts" }, WN.shortcuts(size).map(function (row) {
+      return h("div", { class: "shortcut-row" }, row.map(function (t) {
+        return h("button", {
+          type: "button",
+          class: /^\d+$/.test(t) ? "seat" : "",
+          // Cancel mousedown so the note box keeps focus and the keyboard stays open.
+          onmousedown: function (e) { e.preventDefault(); },
+          onclick: function () { insertShortcut(el, t); }
+        }, t);
+      }));
     }));
     el.parentNode.insertBefore(bar, el);
     shortcutBar = bar;
