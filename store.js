@@ -1,25 +1,10 @@
 // Data model and persistence for werewolf-notes. Exposes window.WN.
 (function () {
-  var STORAGE_KEY = "werewolf-notes-v1";
+  // v2 uses a new key: v1 games had structured fields v2 no longer shows, and the user chose not to carry them over.
+  var STORAGE_KEY = "werewolf-notes-v2";
 
-  function newVotes(size) {
-    var votes = {};
-    for (var i = 1; i <= size; i++) votes[String(i)] = "-";
-    return votes;
-  }
-
-  function newDay(size) {
-    return {
-      night: null,
-      deaths: [],
-      speakFrom: "-",
-      dir: null,
-      votes: newVotes(size),
-      pkVotes: null,
-      out: [],
-      badge: "-",
-      note: ""
-    };
+  function newDay() {
+    return { note: "" };
   }
 
   function createGame(size, hasSheriff, now) {
@@ -32,16 +17,8 @@
       size: size,
       hasSheriff: hasSheriff,
       tab: "edit",
-      sheriff: hasSheriff ? {
-        status: {},
-        speakFrom: "-",
-        dir: null,
-        votes: newVotes(size),
-        pkVotes: null,
-        chief: "-",
-        note: ""
-      } : null,
-      days: [newDay(size)],
+      sheriff: hasSheriff ? { note: "" } : null,
+      days: [newDay()],
       players: players
     };
   }
@@ -51,17 +28,11 @@
     ["god", "神", "blue"],
     ["villager", "民", "blue"],
     ["bad", "壞", "red"],
-    ["wolf", "狼", "red"],
     ["third", "三", "purple"]
   ];
 
-  // Sheriff candidacy: undefined -> "run" -> "withdraw" -> undefined.
-  function cycleRun(sheriff, n) {
-    var key = String(n), cur = sheriff.status[key];
-    if (cur === undefined) sheriff.status[key] = "run";
-    else if (cur === "run") sheriff.status[key] = "withdraw";
-    else delete sheriff.status[key];
-  }
+  var WORDS = ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向",
+    "查殺", "發金水", "發銀水", "警長", "平安夜", "夜晚死亡", "，"];
 
   // Two-digit seat label: 1 -> "01".
   function seatLabel(n) {
@@ -69,54 +40,17 @@
     return n < 10 ? "0" + n : String(n);
   }
 
-  function seatOptions(size) {
-    var opts = [];
-    for (var i = 1; i <= size; i++) opts.push([String(i), seatLabel(i)]);
-    return opts;
+  // Shortcut buttons for note boxes: seats 01..size, then the common words.
+  function shortcuts(size) {
+    var list = [];
+    for (var i = 1; i <= size; i++) list.push(seatLabel(i));
+    return list.concat(WORDS);
   }
 
-  function voteOptions(size) {
-    return [["-", "–"], ["abstain", "棄"], ["selfdestruct", "自爆"]].concat(seatOptions(size));
-  }
-
-  function sheriffVoteOptions(sheriff, current) {
-    var running = Object.keys(sheriff.status)
-      .filter(function (k) { return sheriff.status[k] === "run"; })
-      .map(Number)
-      .sort(function (a, b) { return a - b; })
-      .map(String);
-    // Keep a previously recorded vote visible even if that candidate withdrew.
-    if (/^\d+$/.test(String(current)) && running.indexOf(String(current)) === -1) running.push(String(current));
-    return [["-", "–"], ["abstain", "棄"], ["selfdestruct", "自爆"]].concat(running.map(function (k) { return [k, seatLabel(k)]; }));
-  }
-
-  function numberOptions(size) {
-    return [["-", "–"]].concat(seatOptions(size));
-  }
-
-  function badgeOptions(size) {
-    return [["-", "–"], ["tear", "撕毀"]].concat(seatOptions(size));
-  }
-
-  // Add or remove seat n in a sorted list of seat numbers.
-  function toggleSeat(list, n) {
-    var i = list.indexOf(n);
-    if (i === -1) list.push(n); else list.splice(i, 1);
-    list.sort(function (a, b) { return a - b; });
-  }
-
-  function toggleDeath(day, n) { toggleSeat(day.deaths, n); }
-
-  function toggleOut(day, n) { toggleSeat(day.out, n); }
-
-  // Older saves stored 出局 as a single "-" or "<num>" string; convert to a list of seats.
-  function migrate(data) {
-    data.games.forEach(function (g) {
-      g.days.forEach(function (d) {
-        if (!Array.isArray(d.out)) d.out = /^\d+$/.test(String(d.out)) ? [Number(d.out)] : [];
-      });
-    });
-    return data;
+  // Replace text[start, end) with snippet plus a trailing space, so consecutive taps never run together.
+  function insertSnippet(text, start, end, snippet) {
+    var ins = snippet + " ";
+    return { value: text.slice(0, start) + ins + text.slice(end), caret: start + ins.length };
   }
 
   function toggleMark(player, mark) {
@@ -124,19 +58,11 @@
   }
 
   function addDay(game) {
-    game.days.push(newDay(game.size));
+    game.days.push(newDay());
   }
 
   function removeLastDay(game) {
     if (game.days.length > 1) game.days.pop();
-  }
-
-  function addPk(block, size) {
-    if (block.pkVotes === null) block.pkVotes = newVotes(size);
-  }
-
-  function removePk(block) {
-    block.pkVotes = null;
   }
 
   function load(storage) {
@@ -145,7 +71,7 @@
     try {
       var data = JSON.parse(raw);
       if (!data || !Array.isArray(data.games)) throw new Error("bad shape");
-      return migrate(data);
+      return data;
     } catch (e) {
       // Keep the raw string so the next save cannot destroy the only copy.
       var backupKey = STORAGE_KEY + "-corrupt-" + Date.now();
@@ -162,23 +88,14 @@
 
   window.WN = {
     STORAGE_KEY: STORAGE_KEY,
-    newVotes: newVotes,
-    newDay: newDay,
     createGame: createGame,
     MARKS: MARKS,
     seatLabel: seatLabel,
-    cycleRun: cycleRun,
-    voteOptions: voteOptions,
-    sheriffVoteOptions: sheriffVoteOptions,
-    numberOptions: numberOptions,
-    badgeOptions: badgeOptions,
-    toggleDeath: toggleDeath,
-    toggleOut: toggleOut,
+    shortcuts: shortcuts,
+    insertSnippet: insertSnippet,
     toggleMark: toggleMark,
     addDay: addDay,
     removeLastDay: removeLastDay,
-    addPk: addPk,
-    removePk: removePk,
     load: load,
     save: save
   };

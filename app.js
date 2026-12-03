@@ -195,107 +195,66 @@
     return input;
   }
 
-  // A select with a non-default value gets class "set" so the choice stands out.
-  function select(opts, value, onchange) {
-    var sel = h("select", { class: String(value) === "-" ? "" : "set" }, opts.map(function (o) {
-      var op = h("option", { value: o[0] }, o[1]);
-      if (String(value) === o[0]) op.selected = true;
-      return op;
+  // Shortcut bar: shown above the focused note box (edit mode only); each tap inserts its text at the caret.
+  var shortcutBar = null;
+
+  function insertShortcut(el, text) {
+    var r = WN.insertSnippet(el.value, el.selectionStart, el.selectionEnd, text);
+    el.value = r.value;
+    el.setSelectionRange(r.caret, r.caret);
+    // Reuse the note's input handler so the change is stored and autosaved like typing.
+    el.dispatchEvent(new Event("input"));
+  }
+
+  function showShortcuts(el, size) {
+    var bar = h("div", { class: "shortcuts" }, WN.shortcuts(size).map(function (t) {
+      return h("button", {
+        type: "button",
+        class: /^\d+$/.test(t) ? "seat" : "",
+        // Cancel mousedown so the note box keeps focus and the keyboard stays open.
+        onmousedown: function (e) { e.preventDefault(); },
+        onclick: function () { insertShortcut(el, t); }
+      }, t);
     }));
-    sel.addEventListener("change", function () { onchange(sel.value); });
-    return sel;
+    el.parentNode.insertBefore(bar, el);
+    shortcutBar = bar;
+    // The bar pushes the box down; scroll by the same amount so the box stays where the keyboard left it.
+    window.scrollBy(0, bar.offsetHeight);
+    // Never leave the bar hidden under the sticky header.
+    var header = app.querySelector("header");
+    var gap = bar.getBoundingClientRect().top - (header ? header.getBoundingClientRect().bottom : 0) - 4;
+    if (gap < 0) window.scrollBy(0, gap);
   }
 
-  function radios(name, opts, value, onchange) {
-    return opts.map(function (o) {
-      var r = h("input", { type: "radio", name: name, value: o[0] });
-      r.checked = value === o[0];
-      r.addEventListener("change", function () { onchange(o[0]); });
-      return h("label", { class: "radio" + (r.checked ? " on" : "") }, r, o[1]);
-    });
+  function hideShortcuts(next) {
+    var bar = shortcutBar;
+    shortcutBar = null;
+    if (!bar || !bar.parentNode) return;
+    var height = bar.offsetHeight;
+    // Moving to a later note box: removing the bar would pull that box up, so scroll back to keep it in place.
+    var shift = next && (bar.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING);
+    bar.parentNode.removeChild(bar);
+    if (shift) window.scrollBy(0, -height);
   }
 
-  function chip(n, cls, onclick) {
-    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), onclick: onclick }, WN.seatLabel(n));
-  }
-
-  function chipRow(size, clsOf, onclick) {
-    var chips = [];
-    for (var n = 1; n <= size; n++) chips.push(chip(n, clsOf(n), onclick.bind(null, n)));
-    return h("div", { class: "chips" }, chips);
-  }
-
-  function row(label, children) {
-    return h("div", { class: "row" }, label, children);
-  }
-
-  function noteBox(obj, key) {
+  function noteBox(game, obj, key) {
     // Placeholder is never stored; CSS hides it while the box has focus.
-    return bindNote(h("textarea", { rows: "3", placeholder: "個人筆記..." }), obj, key);
-  }
-
-  function speakRow(game, block, name) {
-    return row("發言：從 ", [
-      select(WN.numberOptions(game.size), block.speakFrom, function (v) { block.speakFrom = v; commit(game); }),
-      " 號 ",
-      radios(name, [["cw", "順"], ["ccw", "逆"]], block.dir, function (v) { block.dir = v; commit(game); })
-    ]);
-  }
-
-  // votes: "votes" or "pkVotes"; optsFn(current) returns the options for one voter.
-  // lockedFn(n), when given, returns true for voters who may not vote (their select is disabled).
-  function voteGrid(game, block, key, optsFn, lockedFn) {
-    var cells = [];
-    for (var n = 1; n <= game.size; n++) {
-      var sel = select(optsFn(block[key][String(n)]), block[key][String(n)], (function (k) {
-        return function (v) { block[key][k] = v; commit(game); };
-      })(String(n)));
-      var locked = lockedFn ? lockedFn(n) : false;
-      if (locked) sel.disabled = true;
-      cells.push(h("label", { class: "vote-cell" + (locked ? " locked" : "") }, WN.seatLabel(n) + "→", sel));
-    }
-    return h("div", { class: "votes" }, cells);
-  }
-
-  function voteSection(game, block, label, optsFn, lockedFn) {
-    var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn, lockedFn)];
-    if (block.pkVotes === null) {
-      parts.push(h("button", {
-        type: "button", class: "edit-only add",
-        onclick: function () { WN.addPk(block, game.size); commit(game); }
-      }, "+ PK 重投"));
-    } else {
-      parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn, lockedFn),
-        h("button", {
-          type: "button", class: "edit-only remove",
-          onclick: function () {
-            if (!confirm("移除 PK 投票？")) return;
-            WN.removePk(block);
-            commit(game);
-          }
-        }, "✕ 移除 PK"));
-    }
-    return h("div", { class: "votes-section" }, parts);
+    var el = bindNote(h("textarea", { rows: "3", placeholder: "個人筆記..." }), obj, key);
+    el.addEventListener("focus", function () { if (!el.readOnly) showShortcuts(el, game.size); });
+    el.addEventListener("blur", function (e) { hideShortcuts(e.relatedTarget); });
+    return el;
   }
 
   function sheriffSection(game) {
-    var s = game.sheriff;
     return h("section", { class: "block sheriff" },
       h("h3", {}, "上警"),
-      row("上警：", chipRow(game.size, function (n) { return s.status[String(n)] || ""; },
-        function (n) { WN.cycleRun(s, n); commit(game); })),
-      speakRow(game, s, "sheriff-dir"),
-      // Anyone who went up (running or withdrawn) does not vote in the sheriff election.
-      voteSection(game, s, "投票(支持)：", function (cur) { return WN.sheriffVoteOptions(s, cur); },
-        function (n) { return !!s.status[String(n)]; }),
-      row("警長：", select(WN.numberOptions(game.size), s.chief, function (v) { s.chief = v; commit(game); })),
-      noteBox(s, "note"));
+      noteBox(game, game.sheriff, "note"));
   }
 
   function daySection(game, day, i) {
     var isLast = i === game.days.length - 1;
     var N = i + 1;
-    var rows = [
+    return h("section", { class: "block day" },
       h("h3", {}, "第" + N + "天",
         isLast && N >= 2 ? h("button", {
           type: "button", class: "edit-only remove",
@@ -305,21 +264,7 @@
             commit(game);
           }
         }, "刪除這天") : null),
-      row("昨晚：", radios("night" + i, [["peace", "平安夜"], ["death", "死亡"]], day.night,
-        function (v) { day.night = v; commit(game); }))
-    ];
-    if (day.night === "death") {
-      rows.push(chipRow(game.size, function (n) { return day.deaths.indexOf(n) !== -1 ? "on" : ""; },
-        function (n) { WN.toggleDeath(day, Number(n)); commit(game); }));
-    }
-    rows.push(
-      speakRow(game, day, "day-dir" + i),
-      voteSection(game, day, "投票(驅逐)：", function () { return WN.voteOptions(game.size); }),
-      row("出局：", chipRow(game.size, function (n) { return day.out.indexOf(n) !== -1 ? "on" : ""; },
-        function (n) { WN.toggleOut(day, Number(n)); commit(game); })),
-      game.hasSheriff ? row("警徽移交：", select(WN.badgeOptions(game.size), day.badge, function (v) { day.badge = v; commit(game); })) : null,
-      noteBox(day, "note"));
-    return h("section", { class: "block day" }, rows);
+      noteBox(game, day, "note"));
   }
 
   function playersSection(game) {
@@ -334,7 +279,7 @@
             onclick: function () { WN.toggleMark(p, m[0]); commit(game); }
           }, m[1]);
         })),
-        noteBox(p, "note"));
+        noteBox(game, p, "note"));
     }
     for (var n = 1; n <= game.size; n++) rows.push(playerRow(n));
     return h("section", { class: "block players" }, rows);
