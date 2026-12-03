@@ -111,8 +111,9 @@ textarea.filled {
 
 .add, .remove, .clear-all, .shortcuts button { color: var(--cyan); border-color: var(--cyan-line); }
 
-/* Shortcut bar above the focused note box: fixed rows; buttons share their row's width equally. */
+/* Shortcut bar above the focused note box: fixed rows; each button gets its text width plus an equal share of the spare room
+   (min-width keeps narrow symbols such as ↵ easy to tap). */
 .shortcuts { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; padding: 6px; background: #1d1d1d; border: 1px solid var(--line); border-radius: 8px; }
 .shortcut-row { display: flex; gap: 4px; }
-.shortcuts button { flex: 1 1 0; white-space: nowrap; min-height: 34px; padding: 0 2px; font-size: 15px; }
+.shortcuts button { flex: 1 1 auto; white-space: nowrap; min-width: 34px; min-height: 34px; padding: 0 2px; font-size: 15px; }
 .shortcuts .close { color: var(--alert); border-color: var(--alert-line); }
