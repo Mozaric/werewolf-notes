@@ -9,7 +9,11 @@
     console.error("Failed to load data", e);
   }
 
+  var pendingTimer = null;
+
   function persist() {
+    // Any save supersedes a pending debounced save.
+    if (pendingTimer !== null) { clearTimeout(pendingTimer); pendingTimer = null; }
     try {
       WN.save(localStorage, state.data);
     } catch (e) {
@@ -115,15 +119,231 @@
       rows.length ? h("div", { class: "history" }, rows) : h("p", { class: "empty" }, "尚無紀錄")));
   }
 
-  // Stub: Task 4 replaces this with the real game page.
-  function renderGame(game) {
-    mount(h("div", {},
-      h("header", {},
-        h("button", { type: "button", class: "back", onclick: function () { location.hash = "#/"; } }, "← 返回"),
-        h("span", {}, game.title))));
+  // Save immediately if a debounced note save is pending.
+  function flush() {
+    if (pendingTimer !== null) persist();
   }
 
+  // Update obj[key] on every keystroke; save 500ms after typing stops. No re-render, so focus stays.
+  function bindNote(el, obj, key) {
+    el.value = obj[key];
+    el.addEventListener("input", function () {
+      obj[key] = el.value;
+      if (pendingTimer !== null) clearTimeout(pendingTimer);
+      pendingTimer = setTimeout(persist, 500);
+    });
+    return el;
+  }
+
+  function commit(game) {
+    persist();
+    var y = window.scrollY;
+    renderGame(game);
+    window.scrollTo(0, y);
+  }
+
+  var titleEditing = false;
+
+  function renderTitle(game) {
+    if (!titleEditing) {
+      return h("span", { class: "title" },
+        game.title,
+        h("button", {
+          type: "button",
+          class: "edit-only",
+          onclick: function () {
+            titleEditing = true;
+            renderGame(game);
+            var inp = app.querySelector(".title-input");
+            if (inp) { inp.focus(); inp.select(); }
+          }
+        }, "✎"));
+    }
+    var done = false;
+    var input = h("input", { type: "text", class: "title-input", style: "font-size:16px" });
+    input.value = game.title;
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") input.blur(); });
+    input.addEventListener("blur", function () {
+      if (done) return;
+      done = true;
+      titleEditing = false;
+      game.title = input.value.trim() === "" ? "無標題" : input.value.trim();
+      commit(game);
+    });
+    return input;
+  }
+
+  function select(opts, value, onchange) {
+    var sel = h("select", { style: "font-size:16px" }, opts.map(function (o) {
+      var op = h("option", { value: o[0] }, o[1]);
+      if (String(value) === o[0]) op.selected = true;
+      return op;
+    }));
+    sel.addEventListener("change", function () { onchange(sel.value); });
+    return sel;
+  }
+
+  function radios(name, opts, value, onchange) {
+    return opts.map(function (o) {
+      var r = h("input", { type: "radio", name: name, value: o[0] });
+      r.checked = value === o[0];
+      r.addEventListener("change", function () { onchange(o[0]); });
+      return h("label", { style: "margin-right:8px" }, r, o[1]);
+    });
+  }
+
+  function chip(n, cls, onclick) {
+    return h("button", { type: "button", class: "chip" + (cls ? " " + cls : ""), style: "font-size:16px", onclick: onclick }, String(n));
+  }
+
+  function chipRow(size, clsOf, onclick) {
+    var chips = [];
+    for (var n = 1; n <= size; n++) chips.push(chip(n, clsOf(n), onclick.bind(null, n)));
+    return h("div", { class: "chips" }, chips);
+  }
+
+  function row(label, children) {
+    return h("div", { class: "row" }, label, children);
+  }
+
+  function noteBox(obj, key) {
+    return bindNote(h("textarea", { rows: "3", style: "width:100%;font-size:16px;box-sizing:border-box" }), obj, key);
+  }
+
+  function speakRow(game, block, name) {
+    return row("發言：從 ", [
+      select(WN.numberOptions(game.size), block.speakFrom, function (v) { block.speakFrom = v; commit(game); }),
+      " 號 ",
+      radios(name, [["cw", "順"], ["ccw", "逆"]], block.dir, function (v) { block.dir = v; commit(game); })
+    ]);
+  }
+
+  // votes: "votes" or "pkVotes"; optsFn(current) returns the options for one voter.
+  function voteGrid(game, block, key, optsFn) {
+    var cells = [];
+    for (var n = 1; n <= game.size; n++) {
+      cells.push(h("label", { class: "vote-cell" }, n + "→",
+        select(optsFn(block[key][String(n)]), block[key][String(n)], (function (k) {
+          return function (v) { block[key][k] = v; commit(game); };
+        })(String(n)))));
+    }
+    return h("div", { class: "votes", style: "display:grid;grid-template-columns:repeat(3,1fr);gap:4px" }, cells);
+  }
+
+  function voteSection(game, block, label, optsFn) {
+    var parts = [h("div", {}, label), voteGrid(game, block, "votes", optsFn)];
+    if (block.pkVotes === null) {
+      parts.push(h("button", {
+        type: "button", class: "edit-only", style: "font-size:16px",
+        onclick: function () { WN.addPk(block, game.size); commit(game); }
+      }, "+ PK 重投"));
+    } else {
+      parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn),
+        h("button", {
+          type: "button", class: "edit-only", style: "font-size:16px",
+          onclick: function () {
+            if (!confirm("移除 PK 投票？")) return;
+            WN.removePk(block);
+            commit(game);
+          }
+        }, "✕ 移除 PK"));
+    }
+    return h("div", { class: "votes-section" }, parts);
+  }
+
+  function sheriffSection(game) {
+    var s = game.sheriff;
+    return h("section", { class: "block sheriff" },
+      h("h3", {}, "上警"),
+      row("上警：", chipRow(game.size, function (n) { return s.status[String(n)] || ""; },
+        function (n) { WN.cycleRun(s, n); commit(game); })),
+      speakRow(game, s, "sheriff-dir"),
+      voteSection(game, s, "投票(支持)：", function (cur) { return WN.sheriffVoteOptions(s, cur); }),
+      row("警長：", select(WN.numberOptions(game.size), s.chief, function (v) { s.chief = v; commit(game); })),
+      noteBox(s, "note"));
+  }
+
+  function daySection(game, day, i) {
+    var isLast = i === game.days.length - 1;
+    var N = i + 1;
+    var rows = [
+      h("h3", {}, "第" + N + "天",
+        isLast && N >= 2 ? h("button", {
+          type: "button", class: "edit-only", style: "font-size:16px",
+          onclick: function () {
+            if (!confirm("刪除第" + N + "天？")) return;
+            WN.removeLastDay(game);
+            commit(game);
+          }
+        }, "刪除這天") : null),
+      row("昨晚：", radios("night" + i, [["peace", "平安夜"], ["death", "死亡"]], day.night,
+        function (v) { day.night = v; commit(game); }))
+    ];
+    if (day.night === "death") {
+      rows.push(chipRow(game.size, function (n) { return day.deaths.indexOf(n) !== -1 ? "on" : ""; },
+        function (n) { WN.toggleDeath(day, Number(n)); commit(game); }));
+    }
+    rows.push(
+      speakRow(game, day, "day-dir" + i),
+      voteSection(game, day, "投票(驅逐)：", function () { return WN.voteOptions(game.size); }),
+      row("出局：", select(WN.numberOptions(game.size), day.out, function (v) { day.out = v; commit(game); })),
+      game.hasSheriff ? row("警徽移交：", select(WN.badgeOptions(game.size), day.badge, function (v) { day.badge = v; commit(game); })) : null,
+      noteBox(day, "note"));
+    return h("section", { class: "block day" }, rows);
+  }
+
+  function playersSection(game) {
+    var rows = [h("h3", {}, "玩家筆記")];
+    function playerRow(n) {
+      var p = game.players[String(n)];
+      return h("div", { class: "player" },
+        h("div", {}, n + "號 ", WN.MARKS.map(function (m) {
+          return h("button", {
+            type: "button",
+            class: "mark" + (p.mark === m[0] ? " on " + m[2] : ""),
+            style: "font-size:16px",
+            onclick: function () { WN.toggleMark(p, m[0]); commit(game); }
+          }, m[1]);
+        })),
+        noteBox(p, "note"));
+    }
+    for (var n = 1; n <= game.size; n++) rows.push(playerRow(n));
+    return h("section", { class: "block players" }, rows);
+  }
+
+  function renderGame(game) {
+    var tabs = [["edit", "編輯"], ["view", "檢視"]].map(function (t) {
+      return h("button", {
+        type: "button",
+        class: "tab" + (game.tab === t[0] ? " active" : ""),
+        style: "font-size:16px",
+        onclick: function () { game.tab = t[0]; commit(game); }
+      }, t[1]);
+    });
+    mount(h("div", { class: "game" },
+      h("header", { style: "position:sticky;top:0;background:#fff;z-index:1" },
+        h("div", {},
+          h("button", { type: "button", class: "back", style: "font-size:16px", onclick: function () { location.hash = "#/"; } }, "←"),
+          renderTitle(game),
+          h("span", { class: "label" }, formatLabel(game))),
+        h("div", { class: "tabs" }, tabs)),
+      game.hasSheriff ? sheriffSection(game) : null,
+      game.days.map(function (d, i) { return daySection(game, d, i); }),
+      h("button", {
+        type: "button", class: "edit-only", style: "font-size:16px",
+        onclick: function () { WN.addDay(game); commit(game); }
+      }, "+ 新增一天"),
+      playersSection(game)));
+  }
+
+  window.addEventListener("pagehide", flush);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flush();
+  });
+
   function route() {
+    flush();
+    titleEditing = false;
     var m = /^#\/game\/(.+)$/.exec(location.hash);
     var game = m && state.data.games.filter(function (g) { return g.id === m[1]; })[0];
     if (game) {
