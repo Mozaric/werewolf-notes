@@ -15,7 +15,7 @@
   --blue-line: #2a4777;
   --red-line: #7a3630;
   --purple-line: #523f78;
-  --cyan: #22d3ee;         /* "add" buttons (+ PK 重投, + 新增一天) */
+  --cyan: #22d3ee;         /* add/remove buttons (+ PK 重投, + 新增一天, ✕ 移除 PK, 刪除這天) */
   --cyan-line: #1b5e69;    /* their fainter border */
   --idle: #9a9a9a;         /* text of unselected options */
   --idle-line: #2c2c2c;    /* border of unselected options */
@@ -134,4 +134,4 @@ select.set, select.set:disabled, .radio.on, textarea.filled {
 .mark.on.purple, .mark.on.purple:disabled { --c: var(--purple); --c-line: var(--purple-line); }
 .mark.on, .mark.on:disabled { color: var(--c); -webkit-text-fill-color: var(--c); border-color: var(--c-line); box-shadow: inset 0 0 0 1px var(--c-line); }
 
-.add, .clear-all { color: var(--cyan); border-color: var(--cyan-line); }
+.add, .remove, .clear-all { color: var(--cyan); border-color: var(--cyan-line); }

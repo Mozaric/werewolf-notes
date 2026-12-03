@@ -267,7 +267,7 @@
     } else {
       parts.push(h("div", {}, "PK 投票："), voteGrid(game, block, "pkVotes", optsFn, lockedFn),
         h("button", {
-          type: "button", class: "edit-only",
+          type: "button", class: "edit-only remove",
           onclick: function () {
             if (!confirm("移除 PK 投票？")) return;
             WN.removePk(block);
@@ -298,7 +298,7 @@
     var rows = [
       h("h3", {}, "第" + N + "天",
         isLast && N >= 2 ? h("button", {
-          type: "button", class: "edit-only",
+          type: "button", class: "edit-only remove",
           onclick: function () {
             if (!confirm("刪除第" + N + "天？")) return;
             WN.removeLastDay(game);
