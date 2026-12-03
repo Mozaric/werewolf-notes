@@ -36,7 +36,7 @@
   // Word rows exactly as the user laid them out.
   var WORD_ROWS = [
     ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
+    ["跳", "發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
     ["警長", "預", "女", "獵", "騎", "出局", "，", NEWLINE]
   ];
 
@@ -46,11 +46,11 @@
     return n < 10 ? "0" + n : String(n);
   }
 
-  // Shortcut button rows for note boxes: seats 01..size six per row, then the word rows.
+  // Shortcut button rows for note boxes: seats 01..size in two equal rows (6+6 or 5+5), then the word rows.
   function shortcuts(size) {
-    var rows = [];
+    var rows = [], perRow = Math.ceil(size / 2);
     for (var i = 1; i <= size; i++) {
-      if ((i - 1) % 6 === 0) rows.push([]);
+      if ((i - 1) % perRow === 0) rows.push([]);
       rows[rows.length - 1].push(seatLabel(i));
     }
     return rows.concat(WORD_ROWS);

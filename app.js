@@ -211,7 +211,6 @@
       return h("div", { class: "shortcut-row" }, row.map(function (t) {
         return h("button", {
           type: "button",
-          class: /^\d+$/.test(t) ? "seat" : "",
           // Cancel mousedown so the note box keeps focus and the keyboard stays open.
           onmousedown: function (e) { e.preventDefault(); },
           onclick: function () { insertShortcut(el, t); }

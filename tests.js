@@ -78,9 +78,10 @@ test("test_shortcuts_seats_then_words", () => {
   assertEq(WN.shortcuts(12), [
     ["01", "02", "03", "04", "05", "06"], ["07", "08", "09", "10", "11", "12"],
     ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
+    ["跳", "發", "查殺", "金水", "銀水", "昨晚", "平安夜"],
     ["警長", "預", "女", "獵", "騎", "出局", "，", "↵"]]);
-  assertEq(WN.shortcuts(10)[1], ["07", "08", "09", "10"]);
+  // 10 players: two rows of five, not 6+4.
+  assertEq(WN.shortcuts(10).slice(0, 2), [["01", "02", "03", "04", "05"], ["06", "07", "08", "09", "10"]]);
 });
 test("test_insert_snippet_adds_space_at_caret", () => {
   // Why: taps land where the caret is, and the trailing space keeps 05 then 06 from becoming "0506".
