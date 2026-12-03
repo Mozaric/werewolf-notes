@@ -78,7 +78,7 @@ test("test_shortcuts_seats_then_words", () => {
   const s12 = WN.shortcuts(12);
   assertEq(s12.slice(0, 2), ["01", "02"]); assertEq(s12[11], "12");
   assertEq(s12.slice(12), ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向",
-    "查殺", "發金水", "發銀水", "警長", "平安夜", "夜晚死亡", "，"]);
+    "發", "查殺", "金水", "銀水", "警長", "平安夜", "昨晚", "出局", "，", "換行"]);
   const s10 = WN.shortcuts(10);
   assertEq(s10.includes("11"), false); assertEq(s10[10], "上警");
 });
@@ -88,6 +88,10 @@ test("test_insert_snippet_adds_space_at_caret", () => {
   r = WN.insertSnippet(r.value, r.caret, r.caret, "06");
   assertEq(r, { value: "05 06 ", caret: 6 });
   assertEq(WN.insertSnippet("456X7", 3, 4, "投票"), { value: "456投票 7", caret: 6 });
+});
+test("test_newline_button_inserts_line_break", () => {
+  // Why: 換行 starts a new line for the next record; a label or trailing space there would be noise.
+  assertEq(WN.insertSnippet("07 ", 3, 3, "換行"), { value: "07 \n", caret: 4 });
 });
 test("test_toggle_mark", () => {
   const p = { mark: null, note: "" };
