@@ -199,7 +199,7 @@
   var shortcutBar = null;
 
   function insertShortcut(el, text) {
-    var r = WN.insertSnippet(el.value, el.selectionStart, el.selectionEnd, text);
+    var r = WN.applyShortcut(el.value, el.selectionStart, el.selectionEnd, text);
     el.value = r.value;
     el.setSelectionRange(r.caret, r.caret);
     // Reuse the note's input handler so the change is stored and autosaved like typing.

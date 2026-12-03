@@ -78,21 +78,27 @@ test("test_shortcuts_seats_then_words", () => {
   assertEq(WN.shortcuts(12), [
     ["01", "02", "03", "04", "05", "06"], ["07", "08", "09", "10", "11", "12"],
     ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局"],
+    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", "⌫"],
     ["跳", "發", "警長", "預", "女", "獵", "騎", "，", "↵"]]);
   // 10 players: two rows of five, not 6+4.
   assertEq(WN.shortcuts(10).slice(0, 2), [["01", "02", "03", "04", "05"], ["06", "07", "08", "09", "10"]]);
 });
 test("test_insert_snippet_adds_space_at_caret", () => {
   // Why: taps land where the caret is, and the trailing space keeps 05 then 06 from becoming "0506".
-  let r = WN.insertSnippet("", 0, 0, "05");
-  r = WN.insertSnippet(r.value, r.caret, r.caret, "06");
+  let r = WN.applyShortcut("", 0, 0, "05");
+  r = WN.applyShortcut(r.value, r.caret, r.caret, "06");
   assertEq(r, { value: "05 06 ", caret: 6 });
-  assertEq(WN.insertSnippet("456X7", 3, 4, "投票"), { value: "456投票 7", caret: 6 });
+  assertEq(WN.applyShortcut("456X7", 3, 4, "投票"), { value: "456投票 7", caret: 6 });
+});
+test("test_backspace_button_deletes_like_the_key", () => {
+  // Why: fixing a wrong tap must not need the keyboard; it removes one character, or the selection if any.
+  assertEq(WN.applyShortcut("05 06 ", 6, 6, "⌫"), { value: "05 06", caret: 5 });
+  assertEq(WN.applyShortcut("05 06 ", 3, 5, "⌫"), { value: "05  ", caret: 3 });
+  assertEq(WN.applyShortcut("05", 0, 0, "⌫"), { value: "05", caret: 0 });
 });
 test("test_newline_button_inserts_line_break", () => {
   // Why: the ↵ (換行) button starts a new line for the next record; a label or trailing space there would be noise.
-  assertEq(WN.insertSnippet("07 ", 3, 3, "↵"), { value: "07 \n", caret: 4 });
+  assertEq(WN.applyShortcut("07 ", 3, 3, "↵"), { value: "07 \n", caret: 4 });
 });
 test("test_toggle_mark", () => {
   const p = { mark: null, note: "" };

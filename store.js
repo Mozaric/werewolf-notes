@@ -33,10 +33,12 @@
 
   // The 換行 button is shown as a symbol and inserts a line break.
   var NEWLINE = "↵";
+  // The backspace button, also shown as a symbol.
+  var BACKSPACE = "⌫";
   // Word rows exactly as the user laid them out.
   var WORD_ROWS = [
     ["上警", "退水", "投票", "棄票", "發言", "順向", "逆向"],
-    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局"],
+    ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", BACKSPACE],
     ["跳", "發", "警長", "預", "女", "獵", "騎", "，", NEWLINE]
   ];
 
@@ -56,9 +58,15 @@
     return rows.concat(WORD_ROWS);
   }
 
-  // Replace text[start, end) with snippet plus a trailing space, so consecutive taps never run together.
+  // Apply one shortcut tap to text with selection [start, end); returns the new text and caret.
+  // Words replace the selection with the word plus a trailing space, so consecutive taps never run together.
   // The newline button inserts a line break instead (no space: it would only start the next line).
-  function insertSnippet(text, start, end, snippet) {
+  // Backspace works like the keyboard key: delete the selection, or else the one character before the caret.
+  function applyShortcut(text, start, end, snippet) {
+    if (snippet === BACKSPACE) {
+      if (start === end && start > 0) start--;
+      return { value: text.slice(0, start) + text.slice(end), caret: start };
+    }
     var ins = snippet === NEWLINE ? "\n" : snippet + " ";
     return { value: text.slice(0, start) + ins + text.slice(end), caret: start + ins.length };
   }
@@ -102,7 +110,7 @@
     MARKS: MARKS,
     seatLabel: seatLabel,
     shortcuts: shortcuts,
-    insertSnippet: insertSnippet,
+    applyShortcut: applyShortcut,
     toggleMark: toggleMark,
     addDay: addDay,
     removeLastDay: removeLastDay,
