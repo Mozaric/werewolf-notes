@@ -320,7 +320,9 @@
         onclick: function () { game.tab = t[0]; commit(game); }
       }, t[1]);
     });
-    mount(h("div", { class: "game" },
+    // View mode never keeps the title in inline-edit state.
+    if (game.tab === "view") titleEditing = false;
+    var root = h("div", { class: "game" },
       h("header", { style: "position:sticky;top:0;background:#fff;z-index:1" },
         h("div", {},
           h("button", { type: "button", class: "back", style: "font-size:16px", onclick: function () { location.hash = "#/"; } }, "←"),
@@ -333,7 +335,17 @@
         type: "button", class: "edit-only", style: "font-size:16px",
         onclick: function () { WN.addDay(game); commit(game); }
       }, "+ 新增一天"),
-      playersSection(game)));
+      playersSection(game));
+    if (game.tab === "view") {
+      // Lock everything except tabs and back; drop edit-only controls.
+      Array.prototype.forEach.call(root.querySelectorAll("input, select, textarea, button"), function (el) {
+        if (!el.matches(".tab, .back")) el.disabled = true;
+      });
+      Array.prototype.forEach.call(root.querySelectorAll(".edit-only"), function (el) {
+        el.parentNode.removeChild(el);
+      });
+    }
+    mount(root);
   }
 
   window.addEventListener("pagehide", flush);
