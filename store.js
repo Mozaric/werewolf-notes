@@ -52,7 +52,7 @@
     ["villager", "民", "blue"],
     ["bad", "壞", "red"],
     ["wolf", "狼", "red"],
-    ["third", "三", "green"]
+    ["third", "三", "purple"]
   ];
 
   // Sheriff candidacy: undefined -> "run" -> "withdraw" -> undefined.
