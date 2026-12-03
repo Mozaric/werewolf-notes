@@ -34,7 +34,7 @@ body {
 
 #app { max-width: 480px; margin: 0 auto; padding: 0 12px 48px; }
 
-h1 { font-size: 24px; text-align: center; margin: 16px 0; }
+h1 { font-size: 24px; text-align: center; margin: 16px 0; color: var(--heading); }
 h1, h2, h3 { font-weight: normal; }
 h2, h3 { font-size: 16px; margin: 0; }
 
