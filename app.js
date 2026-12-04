@@ -143,10 +143,17 @@
     el.addEventListener("input", function () {
       obj[key] = el.value;
       el.classList.toggle("filled", el.value !== "");
+      autosize(el);
       if (pendingTimer !== null) clearTimeout(pendingTimer);
       pendingTimer = setTimeout(persist, 500);
     });
     return el;
+  }
+
+  // Grow the note box to fit its text (rows="3" stays the minimum), so every line shows in both modes.
+  function autosize(el) {
+    el.style.height = "auto";
+    el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + "px";
   }
 
   function commit(game) {
@@ -325,6 +332,8 @@
       });
     }
     mount(root);
+    // Heights can only be measured once the boxes are in the page.
+    Array.prototype.forEach.call(root.querySelectorAll("textarea"), autosize);
   }
 
   window.addEventListener("pagehide", flush);

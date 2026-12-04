@@ -52,7 +52,7 @@ button, input, textarea {
 
 button { padding: 4px 10px; cursor: pointer; }
 input[type="text"] { padding: 4px 8px; }
-textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: none; overflow-y: auto; }
+textarea { display: block; width: 100%; padding: 6px 8px; margin-top: 8px; resize: none; overflow-y: hidden; }
 textarea::placeholder { color: var(--idle); -webkit-text-fill-color: var(--idle); opacity: 1; }
 textarea:focus::placeholder { color: transparent; -webkit-text-fill-color: transparent; }
 

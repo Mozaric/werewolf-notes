@@ -77,9 +77,9 @@ test("test_shortcuts_seats_then_words", () => {
   // Why: the user taps these instead of typing; seats match the table size, and word rows follow the user's layout.
   assertEq(WN.shortcuts(12), [
     ["01", "02", "03", "04", "05", "06", "✕"], ["07", "08", "09", "10", "11", "12", "⇦"],
-    ["上警", "退水", "投票", "棄票", "發言", "順", "逆", "↵"],
+    ["上警", "退水", "投", "棄票", "發言", "順", "逆", "↵"],
     ["查殺", "金水", "銀水", "昨晚", "平安夜", "出局", "，"],
-    ["跳", "發", "毒", "帶", "警長", "預", "女", "。"]]);
+    ["跳", "發", "毒", "帶", "站邊", "警長", "預", "女", "。"]]);
   // 10 players: two rows of five, not 6+4.
   assertEq(WN.shortcuts(10).slice(0, 2), [["01", "02", "03", "04", "05", "✕"], ["06", "07", "08", "09", "10", "⇦"]]);
 });
