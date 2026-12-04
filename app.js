@@ -150,10 +150,16 @@
     return el;
   }
 
-  // Grow the note box to fit its text (rows="3" stays the minimum), so every line shows in both modes.
+  // Grow the note box with its text from 3 lines (rows="3") up to 5; past that it scrolls inside (user decision).
+  var MAX_NOTE_LINES = 5;
   function autosize(el) {
     el.style.height = "auto";
-    el.style.height = (el.scrollHeight + el.offsetHeight - el.clientHeight) + "px";
+    var cs = getComputedStyle(el);
+    var border = el.offsetHeight - el.clientHeight;
+    var max = parseFloat(cs.lineHeight) * MAX_NOTE_LINES + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + border;
+    var fit = el.scrollHeight + border;
+    el.style.height = Math.min(fit, max) + "px";
+    el.style.overflowY = fit > max ? "auto" : "hidden";
   }
 
   function commit(game) {
